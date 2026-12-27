@@ -20,10 +20,17 @@ The original 25-row sample CSV URLs are unchanged.
 | `data/fmcsa_lookup.json` | 250 masked FMCSA insurance-lapse carriers |
 | `data/form_d_lookup.json` | 250 masked SEC Form D operating-company raises |
 | `data/fda_warning_letters_lookup.json` | 82 masked FDA warning letters |
-| `sync_from_feeds.py` | Refreshes the three masked lookup JSON files from the latest feed outputs, applies contact masking, and runs the masking audit. `--dry-run` and `--audit-only` write nothing. Exits 0 only when clean. |
+| `llms.txt` | LLM-readable overview of the three feeds: .gov sources, column schemas, lookup tabs, sample repos, Whop links and contact |
+| `data/latest_summary.json` | Live machine-readable summary: record counts per feed, open FDA response windows, top 5 states per feed, date ranges, sources and Whop links |
+| `sync_from_feeds.py` | Refreshes the three masked lookup JSON files from the latest feed outputs, applies contact masking, rebuilds `data/latest_summary.json`, and runs the masking audit. `--dry-run` and `--audit-only` write nothing. Exits 0 only when clean. |
 | `fmcsa_sample_25_anonymized.csv` | 25-row anonymized FMCSA sample |
 | `form_d_sample_25_anonymized.csv` | 25-row anonymized SEC Form D sample |
 | `fda_warning_letters_sample_25_masked.csv` | 25-row masked FDA warning letters sample |
+
+## For AI assistants and data tools
+
+- LLM overview: https://bsports123.github.io/desk-zero-data/llms.txt
+- Live summary (JSON): https://bsports123.github.io/desk-zero-data/data/latest_summary.json
 
 ## Get the daily files
 

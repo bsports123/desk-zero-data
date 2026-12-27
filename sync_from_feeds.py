@@ -9,7 +9,13 @@ Reads the newest output of each of the three Desk Zero feed pipelines:
 Rebuilds the same masked lookup slices the directory serves (250 FMCSA carriers,
 250 Form D issuers, every FDA letter), applies strict contact masking, scrubs
 related-person names that leak into free-text Form D fields, then runs a masking
-audit over the new JSON plus the public HTML, JS, CSV samples, robots and sitemap.
+audit over the new JSON plus the public HTML, JS, CSV samples, llms.txt, robots and sitemap.
+
+Every run also rebuilds data/latest_summary.json, a machine-readable summary of the
+masked lookup records (record counts per feed, FDA letters whose estimated
+15-business-day response window is still open, top 5 states per feed, dataset date
+ranges, .gov sources and Whop links). The summary goes through the same masking
+audit before anything is written.
 
 Writes are atomic and idempotent: a file is replaced only when its content
 changes, and nothing is written if the audit fails or a dataset would come back
@@ -23,7 +29,9 @@ Usage:
 Exit codes: 0 clean, 1 audit failure or unsafe input, 2 missing source file.
 """
 import argparse
+import collections
 import csv
+import datetime
 import glob
 import json
 import os
@@ -407,7 +415,7 @@ def audit_rows(dataset, rows, extra, problems):
 def audit_public_files(problems):
     files = ["index.html", "app.js", "robots.txt", "sitemap.xml", "README.md",
              "fmcsa_sample_25_anonymized.csv", "form_d_sample_25_anonymized.csv",
-             "fda_warning_letters_sample_25_masked.csv"]
+             "fda_warning_letters_sample_25_masked.csv", "llms.txt"]
     for f in files:
         p = os.path.join(HERE, f)
         if not os.path.exists(p):
@@ -425,6 +433,203 @@ def audit_public_files(problems):
             for part in [x.strip() for x in (r.get("company_email") or "").split(";") if x.strip()]:
                 if "@" in part and "*" not in part:
                     problems.append("fda sample: unmasked email")
+
+
+
+# ------------------------------------------------------------------ summary
+SITE = "https://bsports123.github.io/desk-zero-data/"
+SUMMARY_NAME = "latest_summary.json"
+
+FEED_INFO = {
+    "fmcsa": {
+        "name": "FMCSA Trucking Insurance-Lapse & Authority-Suspension Feed",
+        "lookup_tab": SITE + "#fmcsa",
+        "lookup_data": SITE + "data/fmcsa_lookup.json",
+        "sample_csv": SITE + "fmcsa_sample_25_anonymized.csv",
+        "sample_repository": "https://github.com/bsports123/fmcsa-trucking-insurance-lapse-feed",
+        "whop_url": "https://whop.com/desk-zero/trucking-insurance-lapse-feed/",
+        "price": "$29/week or $89/month",
+        "state_field": "state",
+        "date_field": "event_date",
+        "date_field_meaning": "date of the insurance-lapse suspension or inactivation",
+        "primary_sources": [
+            {"name": "US DOT Motus AuthHist - All With History", "url": "https://data.transportation.gov/d/yu5v-wbh6"},
+            {"name": "US DOT Motus Complete Carrier - All With History", "url": "https://data.transportation.gov/d/b7hi-urve"},
+            {"name": "US DOT Company Census File", "url": "https://data.transportation.gov/d/az4n-8mr2"},
+            {"name": "US DOT Motus InsHist - All With History", "url": "https://data.transportation.gov/d/3uet-3z4i"},
+            {"name": "FMCSA SAFER company snapshot", "url": "https://safer.fmcsa.dot.gov/"},
+        ],
+        "subscriber_columns": ["event_date", "docket", "usdot", "legal_name", "dba_name", "state", "city", "zip",
+                               "phone", "email", "officer", "power_units", "authority_type", "event_reason",
+                               "status_at_event", "latest_status", "latest_reason", "latest_status_date",
+                               "reinstated_since_event", "last_bipd_insurer", "last_bipd_cancel_effective",
+                               "last_bipd_filing_reason"],
+    },
+    "form-d": {
+        "name": "SEC Form D Capital-Raise Lead Feed",
+        "lookup_tab": SITE + "#form-d",
+        "lookup_data": SITE + "data/form_d_lookup.json",
+        "sample_csv": SITE + "form_d_sample_25_anonymized.csv",
+        "sample_repository": "https://github.com/bsports123/sec-form-d-capital-raise-feed",
+        "whop_url": "https://whop.com/desk-zero/sec-form-d-capital-raise-feed/",
+        "price": "$39/week or $99/month",
+        "state_field": "state",
+        "date_field": "filing_date",
+        "date_field_meaning": "date the Form D was filed on EDGAR",
+        "primary_sources": [
+            {"name": "SEC EDGAR full-text search, Form D", "url": "https://efts.sec.gov/LATEST/search-index?q=&forms=D"},
+            {"name": "SEC EDGAR filing documents", "url": "https://www.sec.gov/Archives/edgar/data/"},
+            {"name": "SEC Form D data sets", "url": "https://www.sec.gov/data-research/sec-markets-data/form-d-data-sets"},
+        ],
+        "subscriber_columns": ["filing_date", "issuer_name", "cik", "accession_number", "entity_type",
+                               "year_incorporated", "industry_group", "revenue_range", "street", "city", "state",
+                               "zip", "phone", "total_offering_amount", "total_amount_sold", "total_remaining",
+                               "investors_count", "minimum_investment", "securities_offered", "equity_offered",
+                               "date_of_first_sale", "first_sale_yet_to_occur", "federal_exemptions", "exec_name",
+                               "exec_title", "exec_relationships", "related_persons_count", "related_persons",
+                               "signer_name", "signer_title", "sales_compensation_recipients",
+                               "filings_by_issuer_in_window", "filing_url"],
+    },
+    "fda-warning-letters": {
+        "name": "FDA Warning Letters Compliance Lead Feed",
+        "lookup_tab": SITE + "#fda-warning-letters",
+        "lookup_data": SITE + "data/fda_warning_letters_lookup.json",
+        "sample_csv": SITE + "fda_warning_letters_sample_25_masked.csv",
+        "sample_repository": "https://github.com/bsports123/fda-warning-letters-lead-feed",
+        "whop_url": "https://whop.com/desk-zero/fda-warning-letters-compliance-lead-feed/",
+        "price": "$29/week or $99/month",
+        "state_field": "state_or_country",
+        "date_field": "posted_date",
+        "date_field_meaning": "date FDA posted the letter",
+        "primary_sources": [
+            {"name": "FDA Warning Letters", "url": "https://www.fda.gov/inspections-compliance-enforcement-and-criminal-investigations/compliance-actions-and-activities/warning-letters"},
+        ],
+        "subscriber_columns": ["posted_date", "letter_issue_date", "response_deadline_est", "urgency_tier",
+                               "company_name", "issuing_office", "subject_category", "recipient_name",
+                               "recipient_title", "company_email", "company_address", "city", "state_or_country",
+                               "marcs_cms_number", "letter_url"],
+    },
+}
+FEED_ORDER = ["fmcsa", "form-d", "fda-warning-letters"]
+
+
+def today_et():
+    try:
+        from zoneinfo import ZoneInfo
+        return datetime.datetime.now(ZoneInfo("America/New_York")).date()
+    except Exception:
+        return datetime.date.today()
+
+
+def top_states(rows, field, n=5):
+    c = collections.Counter((r.get(field) or "").strip() for r in rows)
+    blank = c.pop("", 0)
+    ranked = sorted(c.items(), key=lambda kv: (-kv[1], kv[0]))[:n]
+    return [{"state": k, "records": v} for k, v in ranked], blank
+
+
+def build_summary(built, as_of):
+    feeds = []
+    total = 0
+    for ds in FEED_ORDER:
+        info = FEED_INFO[ds]
+        _, meta, rows, _ = built[ds]
+        total += len(rows)
+        dates = sorted(r[info["date_field"]] for r in rows if DATE_LIKE.match(r.get(info["date_field"]) or ""))
+        states, blank = top_states(rows, info["state_field"])
+        f = {
+            "id": ds,
+            "name": info["name"],
+            "lookup_records": len(rows),
+            "source_rows_in_feed_window": meta.get("source_rows"),
+            "feed_updated": meta.get("updated"),
+            "feed_window": meta.get("window"),
+            "lookup_date_range": {
+                "field": info["date_field"],
+                "meaning": info["date_field_meaning"],
+                "start": dates[0] if dates else None,
+                "end": dates[-1] if dates else None,
+            },
+            "top_states": states,
+            "records_without_state": blank,
+            "primary_sources": info["primary_sources"],
+            "subscriber_columns": info["subscriber_columns"],
+            "lookup_tab": info["lookup_tab"],
+            "lookup_data": info["lookup_data"],
+            "sample_csv": info["sample_csv"],
+            "sample_repository": info["sample_repository"],
+            "whop_url": info["whop_url"],
+            "price": info["price"],
+        }
+        if ds == "fmcsa":
+            f["still_suspended_or_inactive"] = sum(1 for r in rows if r.get("reinstated_since_event") == "False")
+            f["fleet_5_plus_power_units"] = sum(1 for r in rows if r.get("flag_fleet5") is True)
+        if ds == "form-d":
+            f["offering_1m_plus"] = sum(1 for r in rows if r.get("flag_1m") is True)
+            f["offering_5m_plus"] = sum(1 for r in rows if r.get("flag_5m") is True)
+        if ds == "fda-warning-letters":
+            open_rows = [r for r in rows if DATE_LIKE.match(r.get("response_deadline_est") or "")
+                         and r["response_deadline_est"] >= as_of.isoformat()]
+            f["active_response_countdown"] = {
+                "as_of": as_of.isoformat(),
+                "letters_with_open_window": len(open_rows),
+                "definition": "letters whose estimated response deadline (letter issue date + 15 US federal business days) is today or later, the same rule as the countdown board on the lookup tab",
+                "soonest_deadline": min((r["response_deadline_est"] for r in open_rows), default=None),
+                "latest_deadline": max((r["response_deadline_est"] for r in open_rows), default=None),
+            }
+            f["urgency_tiers"] = dict(sorted(collections.Counter(r.get("urgency_tier", "") for r in rows).items()))
+            issue = sorted(r["letter_issue_date"] for r in rows if DATE_LIKE.match(r.get("letter_issue_date") or ""))
+            f["letter_issue_date_range"] = {"start": issue[0] if issue else None, "end": issue[-1] if issue else None}
+        feeds.append(f)
+    return {
+        "publisher": "Desk Zero",
+        "directory": SITE,
+        "llms_txt": SITE + "llms.txt",
+        "description": "Live summary of the masked records in the Desk Zero federal-compliance lookup directory. Direct contact fields are masked in the lookup; subscriber CSVs on Whop carry the unmasked values.",
+        "as_of": as_of.isoformat(),
+        "delivery": "Weekday CSV drops, about 8:00 AM ET, through Whop",
+        "contact": PUBLIC_EMAIL,
+        "total_lookup_records": total,
+        "feeds": feeds,
+        "store": "https://whop.com/desk-zero/",
+    }
+
+
+def encode_summary(summary):
+    return json.dumps(summary, ensure_ascii=False, indent=2) + "\n"
+
+
+def audit_summary(summary, built, problems):
+    text = encode_summary(summary)
+    for e in EMAIL.findall(text):
+        if e.lower() != PUBLIC_EMAIL:
+            problems.append("latest_summary.json: unmasked email")
+    if PHONE.search(text):
+        problems.append("latest_summary.json: phone-like number")
+    if re.search(r"\bOwen\b", text):
+        problems.append("latest_summary.json: personal name present")
+    by_id = {f["id"]: f for f in summary.get("feeds", [])}
+    total = 0
+    for ds in FEED_ORDER:
+        rows = built[ds][2]
+        total += len(rows)
+        if by_id.get(ds, {}).get("lookup_records") != len(rows):
+            problems.append("latest_summary.json: " + ds + " record count does not match lookup")
+        # Aggregates only: no company name from the lookup records belongs in the summary.
+        for r in rows:
+            for k in ("legal_name", "issuer_name", "company_name"):
+                v = (r.get(k) or "").strip()
+                if len(v) >= 6 and v in text:
+                    problems.append("latest_summary.json: " + ds + " record name present")
+                    break
+    if summary.get("total_lookup_records") != total:
+        problems.append("latest_summary.json: total record count does not match lookup")
+    extra = built["form-d"][3] or {}
+    for people, entities in (extra.get("names") or {}).values():
+        for n in people:
+            for var in name_variants(n):
+                if re.search(r"(?<!\w)" + re.escape(var) + r"(?!\w)", text, re.I):
+                    problems.append("latest_summary.json: related-person name present")
 
 
 def encode(meta, rows):
@@ -491,6 +696,33 @@ def main():
         log(f"{ds}: {len(rows)} rows from {os.path.relpath(src, WORKSPACE) if not args.audit_only else os.path.relpath(src, HERE)}")
     audit_public_files(problems)
 
+    summary_path = os.path.join(args.out_dir, SUMMARY_NAME)
+    summary_text = None
+    if len(built) == len(FEED_ORDER):
+        as_of = today_et()
+        if args.audit_only and os.path.exists(summary_path):
+            try:
+                as_of = datetime.date.fromisoformat(json.load(open(summary_path, encoding="utf-8")).get("as_of", ""))
+            except Exception:
+                problems.append(SUMMARY_NAME + ": missing or invalid as_of date")
+        summary = build_summary(built, as_of)
+        summary_text = encode_summary(summary)
+        audit_summary(summary, built, problems)
+        if args.audit_only:
+            if not os.path.exists(summary_path):
+                problems.append(SUMMARY_NAME + ": missing on disk")
+            else:
+                on_disk = open(summary_path, encoding="utf-8").read()
+                try:
+                    disk_summary = json.loads(on_disk)
+                except Exception:
+                    disk_summary = None
+                    problems.append(SUMMARY_NAME + ": not valid JSON")
+                if disk_summary is not None:
+                    audit_summary(disk_summary, built, problems)
+                    if on_disk != summary_text:
+                        problems.append(SUMMARY_NAME + ": does not match the lookup files on disk")
+
     if problems:
         log("AUDIT FAILED: " + str(len(problems)) + " problem(s)")
         for p in problems[:50]:
@@ -508,6 +740,12 @@ def main():
             if args.audit_only:
                 state = "on disk"
             log(f"  {targets[ds]}: {state}")
+        if summary_text is not None:
+            old_s = open(summary_path, encoding="utf-8").read() if os.path.exists(summary_path) else None
+            st = "missing on disk" if old_s is None else ("identical" if old_s == summary_text else "would change")
+            if args.audit_only:
+                st = "on disk, matches lookup files"
+            log(f"  data/{SUMMARY_NAME}: {st}")
         log("Dry run: nothing written." if args.dry_run else "Audit only: nothing written.")
         return 0
 
@@ -522,6 +760,14 @@ def main():
         atomic_write(out, new)
         changed += 1
         log(f"  {targets[ds]}: updated")
+    if summary_text is not None:
+        old_s = open(summary_path, encoding="utf-8").read() if os.path.exists(summary_path) else None
+        if old_s == summary_text:
+            log(f"  data/{SUMMARY_NAME}: unchanged")
+        else:
+            atomic_write(summary_path, summary_text)
+            changed += 1
+            log(f"  data/{SUMMARY_NAME}: updated")
     log(f"Done: {changed} file(s) updated.")
     return 0
 

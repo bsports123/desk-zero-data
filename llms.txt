@@ -1,0 +1,74 @@
+# Desk Zero: Federal-Compliance Data Feeds
+
+> Desk Zero publishes three weekday CSV feeds built only from public US federal records: FMCSA trucking insurance lapses and authority suspensions, SEC Form D capital raises by operating companies, and FDA warning letters with an estimated 15-business-day response deadline. A free, searchable lookup directory shows masked records; the daily subscriber CSVs on Whop carry the unmasked contact fields.
+
+Base URL: https://bsports123.github.io/desk-zero-data/
+
+- Publisher: Desk Zero (faceless brand). Contact for custom watchlists, state or industry filters, and alerts: bsports455@mail.grokbot.com
+- Delivery: one CSV drop per feed each weekday, at about 8:00 AM ET, delivered through Whop.
+- Free lookup directory: https://bsports123.github.io/desk-zero-data/ with three tabs, #fmcsa, #form-d and #fda-warning-letters.
+- Live counts: https://bsports123.github.io/desk-zero-data/data/latest_summary.json is regenerated from the latest feed outputs and holds record counts per feed, the number of FDA letters whose estimated response window is still open, the top 5 states per feed, and each dataset's date range.
+- Masking: in the free lookup and samples, direct contact fields (street, ZIP, phone, email, officer or executive names) are locked or partially masked. Company names, registration numbers, states, categories, dates and official .gov links stay visible so every row can be checked at the source.
+- Data comes from public FMCSA, SEC EDGAR and FDA records and can lag or contain errors. Confirm each record at the source before contacting anyone, and follow the outreach rules that apply (for example TCPA and CAN-SPAM).
+
+## FMCSA Trucking Insurance-Lapse & Authority-Suspension Feed
+
+Motor carriers whose FMCSA operating authority was suspended or inactivated because their insurance was cancelled. The feed starts from the suspension event itself rather than upcoming cancellation dates, because most cancellation dates in FMCSA insurance history are routine TERM/REPL renewals. Built for commercial trucking insurance agencies, freight factoring companies and DOT compliance consultants.
+
+Primary .gov sources (data.transportation.gov, US DOT open data):
+
+- Motus AuthHist, All With History (authority status changes and reasons): https://data.transportation.gov/d/yu5v-wbh6
+- Motus Complete Carrier, All With History (legal name, address, phone): https://data.transportation.gov/d/b7hi-urve
+- Company Census File (email, officer, power units): https://data.transportation.gov/d/az4n-8mr2
+- Motus InsHist, All With History (insurer and policy on file): https://data.transportation.gov/d/3uet-3z4i
+- Per-carrier check: FMCSA SAFER company snapshot, https://safer.fmcsa.dot.gov/
+
+Subscriber CSV schema (22 columns): event_date, docket, usdot, legal_name, dba_name, state, city, zip, phone, email, officer, power_units, authority_type, event_reason, status_at_event, latest_status, latest_reason, latest_status_date, reinstated_since_event, last_bipd_insurer, last_bipd_cancel_effective, last_bipd_filing_reason.
+
+- [FMCSA lookup tab](https://bsports123.github.io/desk-zero-data/#fmcsa): searchable, masked carriers with state and fleet-size hotspot board
+- [FMCSA lookup data (JSON)](https://bsports123.github.io/desk-zero-data/data/fmcsa_lookup.json): masked lookup records
+- [FMCSA 25-row anonymized sample (CSV)](https://bsports123.github.io/desk-zero-data/fmcsa_sample_25_anonymized.csv): free sample
+- [FMCSA sample repository on GitHub](https://github.com/bsports123/fmcsa-trucking-insurance-lapse-feed): sample, schema and methodology
+- [FMCSA feed on Whop](https://whop.com/desk-zero/trucking-insurance-lapse-feed/): weekday CSV subscription, $29/week or $89/month
+
+## SEC Form D Capital-Raise Lead Feed
+
+Operating companies that filed a new Form D notice of exempt securities offering with the SEC. Amendments (D/A), pooled investment funds, other fund-style vehicles and repeat filings by the same issuer are removed, so the list is companies that recently raised or are raising private capital. Built for B2B sales teams, recruiters, commercial banks, law firms and agencies.
+
+Primary .gov sources:
+
+- SEC EDGAR full-text search for Form D filings: https://efts.sec.gov/LATEST/search-index?q=&forms=D
+- SEC EDGAR Form D primary documents: https://www.sec.gov/Archives/edgar/data/
+- SEC Form D data sets: https://www.sec.gov/data-research/sec-markets-data/form-d-data-sets
+
+Subscriber CSV schema (33 columns): filing_date, issuer_name, cik, accession_number, entity_type, year_incorporated, industry_group, revenue_range, street, city, state, zip, phone, total_offering_amount, total_amount_sold, total_remaining, investors_count, minimum_investment, securities_offered, equity_offered, date_of_first_sale, first_sale_yet_to_occur, federal_exemptions, exec_name, exec_title, exec_relationships, related_persons_count, related_persons, signer_name, signer_title, sales_compensation_recipients, filings_by_issuer_in_window, filing_url. Form D filings do not include email addresses.
+
+- [SEC Form D lookup tab](https://bsports123.github.io/desk-zero-data/#form-d): searchable, masked raises with state and raise-size leaderboard
+- [SEC Form D lookup data (JSON)](https://bsports123.github.io/desk-zero-data/data/form_d_lookup.json): masked lookup records
+- [SEC Form D 25-row anonymized sample (CSV)](https://bsports123.github.io/desk-zero-data/form_d_sample_25_anonymized.csv): free sample
+- [SEC Form D sample repository on GitHub](https://github.com/bsports123/sec-form-d-capital-raise-feed): sample, schema and methodology
+- [SEC Form D feed on Whop](https://whop.com/desk-zero/sec-form-d-capital-raise-feed/): weekday CSV subscription, $39/week or $99/month
+
+## FDA Warning Letters Compliance Lead Feed
+
+Companies that received an FDA warning letter, with the posted date, letter issue date, and an estimated response deadline of the letter issue date plus 15 US federal business days. FDA asks for a written response within 15 working days of receipt, so the deadline is an estimate. Each letter is tagged CRITICAL_ACTIVE (estimated deadline still open), RECENT_30D or DEADLINE_PASSED. Built for FDA compliance consultants, regulatory attorneys, cGMP and QMS vendors, pharmaceutical, medical device and supplement quality firms, and food-safety firms.
+
+Primary .gov source:
+
+- FDA Warning Letters listing and letter pages: https://www.fda.gov/inspections-compliance-enforcement-and-criminal-investigations/compliance-actions-and-activities/warning-letters
+
+Subscriber CSV schema (15 columns): posted_date, letter_issue_date, response_deadline_est, urgency_tier, company_name, issuing_office, subject_category, recipient_name, recipient_title, company_email, company_address, city, state_or_country, marcs_cms_number, letter_url.
+
+- [FDA Warning Letters lookup tab](https://bsports123.github.io/desk-zero-data/#fda-warning-letters): searchable, masked letters with the 15-business-day response countdown board
+- [FDA Warning Letters lookup data (JSON)](https://bsports123.github.io/desk-zero-data/data/fda_warning_letters_lookup.json): masked lookup records
+- [FDA Warning Letters 25-row masked sample (CSV)](https://bsports123.github.io/desk-zero-data/fda_warning_letters_sample_25_masked.csv): free sample
+- [FDA Warning Letters sample repository on GitHub](https://github.com/bsports123/fda-warning-letters-lead-feed): sample, schema and methodology
+- [FDA Warning Letters feed on Whop](https://whop.com/desk-zero/fda-warning-letters-compliance-lead-feed/): weekday CSV subscription, $29/week or $99/month
+
+## Optional
+
+- [Live summary (JSON)](https://bsports123.github.io/desk-zero-data/data/latest_summary.json): machine-readable counts, top states, date ranges, sources and subscription links
+- [Desk Zero store on Whop](https://whop.com/desk-zero/): all three feeds
+- [Directory repository on GitHub](https://github.com/bsports123/desk-zero-data): source of the lookup directory
+- [Sitemap](https://bsports123.github.io/desk-zero-data/sitemap.xml): indexable files
+- Custom watchlists, filters or alerts: bsports455@mail.grokbot.com

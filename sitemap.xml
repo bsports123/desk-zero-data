@@ -28,5 +28,13 @@
     <loc>https://bsports123.github.io/desk-zero-data/data/fda_warning_letters_lookup.json</loc>
     <lastmod>2026-12-27</lastmod>
   </url>
+  <url>
+    <loc>https://bsports123.github.io/desk-zero-data/llms.txt</loc>
+    <lastmod>2026-12-27</lastmod>
+  </url>
+  <url>
+    <loc>https://bsports123.github.io/desk-zero-data/data/latest_summary.json</loc>
+    <lastmod>2026-12-27</lastmod>
+  </url>
 </urlset>
 

@@ -1,0 +1,280 @@
+{
+  "publisher": "Desk Zero",
+  "directory": "https://bsports123.github.io/desk-zero-data/",
+  "llms_txt": "https://bsports123.github.io/desk-zero-data/llms.txt",
+  "description": "Live summary of the masked records in the Desk Zero federal-compliance lookup directory. Direct contact fields are masked in the lookup; subscriber CSVs on Whop carry the unmasked values.",
+  "as_of": "2026-12-27",
+  "delivery": "Weekday CSV drops, about 8:00 AM ET, through Whop",
+  "contact": "bsports455@mail.grokbot.com",
+  "total_lookup_records": 582,
+  "feeds": [
+    {
+      "id": "fmcsa",
+      "name": "FMCSA Trucking Insurance-Lapse & Authority-Suspension Feed",
+      "lookup_records": 250,
+      "source_rows_in_feed_window": 678,
+      "feed_updated": "2026-12-26",
+      "feed_window": "7-day insurance-lapse file, events 2026-12-19 to 2026-12-25",
+      "lookup_date_range": {
+        "field": "event_date",
+        "meaning": "date of the insurance-lapse suspension or inactivation",
+        "start": "2026-12-19",
+        "end": "2026-12-25"
+      },
+      "top_states": [
+        {
+          "state": "TX",
+          "records": 34
+        },
+        {
+          "state": "CA",
+          "records": 30
+        },
+        {
+          "state": "FL",
+          "records": 21
+        },
+        {
+          "state": "IL",
+          "records": 17
+        },
+        {
+          "state": "PA",
+          "records": 17
+        }
+      ],
+      "records_without_state": 0,
+      "primary_sources": [
+        {
+          "name": "US DOT Motus AuthHist - All With History",
+          "url": "https://data.transportation.gov/d/yu5v-wbh6"
+        },
+        {
+          "name": "US DOT Motus Complete Carrier - All With History",
+          "url": "https://data.transportation.gov/d/b7hi-urve"
+        },
+        {
+          "name": "US DOT Company Census File",
+          "url": "https://data.transportation.gov/d/az4n-8mr2"
+        },
+        {
+          "name": "US DOT Motus InsHist - All With History",
+          "url": "https://data.transportation.gov/d/3uet-3z4i"
+        },
+        {
+          "name": "FMCSA SAFER company snapshot",
+          "url": "https://safer.fmcsa.dot.gov/"
+        }
+      ],
+      "subscriber_columns": [
+        "event_date",
+        "docket",
+        "usdot",
+        "legal_name",
+        "dba_name",
+        "state",
+        "city",
+        "zip",
+        "phone",
+        "email",
+        "officer",
+        "power_units",
+        "authority_type",
+        "event_reason",
+        "status_at_event",
+        "latest_status",
+        "latest_reason",
+        "latest_status_date",
+        "reinstated_since_event",
+        "last_bipd_insurer",
+        "last_bipd_cancel_effective",
+        "last_bipd_filing_reason"
+      ],
+      "lookup_tab": "https://bsports123.github.io/desk-zero-data/#fmcsa",
+      "lookup_data": "https://bsports123.github.io/desk-zero-data/data/fmcsa_lookup.json",
+      "sample_csv": "https://bsports123.github.io/desk-zero-data/fmcsa_sample_25_anonymized.csv",
+      "sample_repository": "https://github.com/bsports123/fmcsa-trucking-insurance-lapse-feed",
+      "whop_url": "https://whop.com/desk-zero/trucking-insurance-lapse-feed/",
+      "price": "$29/week or $89/month",
+      "still_suspended_or_inactive": 196,
+      "fleet_5_plus_power_units": 62
+    },
+    {
+      "id": "form-d",
+      "name": "SEC Form D Capital-Raise Lead Feed",
+      "lookup_records": 250,
+      "source_rows_in_feed_window": 1036,
+      "feed_updated": "2026-12-26",
+      "feed_window": "30-day operating-company Form D leads, filings 2026-11-27 to 2026-12-23",
+      "lookup_date_range": {
+        "field": "filing_date",
+        "meaning": "date the Form D was filed on EDGAR",
+        "start": "2026-12-18",
+        "end": "2026-12-23"
+      },
+      "top_states": [
+        {
+          "state": "CA",
+          "records": 35
+        },
+        {
+          "state": "TX",
+          "records": 34
+        },
+        {
+          "state": "FL",
+          "records": 20
+        },
+        {
+          "state": "NY",
+          "records": 15
+        },
+        {
+          "state": "CO",
+          "records": 14
+        }
+      ],
+      "records_without_state": 0,
+      "primary_sources": [
+        {
+          "name": "SEC EDGAR full-text search, Form D",
+          "url": "https://efts.sec.gov/LATEST/search-index?q=&forms=D"
+        },
+        {
+          "name": "SEC EDGAR filing documents",
+          "url": "https://www.sec.gov/Archives/edgar/data/"
+        },
+        {
+          "name": "SEC Form D data sets",
+          "url": "https://www.sec.gov/data-research/sec-markets-data/form-d-data-sets"
+        }
+      ],
+      "subscriber_columns": [
+        "filing_date",
+        "issuer_name",
+        "cik",
+        "accession_number",
+        "entity_type",
+        "year_incorporated",
+        "industry_group",
+        "revenue_range",
+        "street",
+        "city",
+        "state",
+        "zip",
+        "phone",
+        "total_offering_amount",
+        "total_amount_sold",
+        "total_remaining",
+        "investors_count",
+        "minimum_investment",
+        "securities_offered",
+        "equity_offered",
+        "date_of_first_sale",
+        "first_sale_yet_to_occur",
+        "federal_exemptions",
+        "exec_name",
+        "exec_title",
+        "exec_relationships",
+        "related_persons_count",
+        "related_persons",
+        "signer_name",
+        "signer_title",
+        "sales_compensation_recipients",
+        "filings_by_issuer_in_window",
+        "filing_url"
+      ],
+      "lookup_tab": "https://bsports123.github.io/desk-zero-data/#form-d",
+      "lookup_data": "https://bsports123.github.io/desk-zero-data/data/form_d_lookup.json",
+      "sample_csv": "https://bsports123.github.io/desk-zero-data/form_d_sample_25_anonymized.csv",
+      "sample_repository": "https://github.com/bsports123/sec-form-d-capital-raise-feed",
+      "whop_url": "https://whop.com/desk-zero/sec-form-d-capital-raise-feed/",
+      "price": "$39/week or $99/month",
+      "offering_1m_plus": 159,
+      "offering_5m_plus": 85
+    },
+    {
+      "id": "fda-warning-letters",
+      "name": "FDA Warning Letters Compliance Lead Feed",
+      "lookup_records": 82,
+      "source_rows_in_feed_window": 82,
+      "feed_updated": "2026-12-27",
+      "feed_window": "FDA warning letters posted 2026-11-17 to 2026-12-22",
+      "lookup_date_range": {
+        "field": "posted_date",
+        "meaning": "date FDA posted the letter",
+        "start": "2026-11-17",
+        "end": "2026-12-22"
+      },
+      "top_states": [
+        {
+          "state": "CA",
+          "records": 14
+        },
+        {
+          "state": "TX",
+          "records": 8
+        },
+        {
+          "state": "FL",
+          "records": 7
+        },
+        {
+          "state": "MI",
+          "records": 6
+        },
+        {
+          "state": "GA",
+          "records": 5
+        }
+      ],
+      "records_without_state": 16,
+      "primary_sources": [
+        {
+          "name": "FDA Warning Letters",
+          "url": "https://www.fda.gov/inspections-compliance-enforcement-and-criminal-investigations/compliance-actions-and-activities/warning-letters"
+        }
+      ],
+      "subscriber_columns": [
+        "posted_date",
+        "letter_issue_date",
+        "response_deadline_est",
+        "urgency_tier",
+        "company_name",
+        "issuing_office",
+        "subject_category",
+        "recipient_name",
+        "recipient_title",
+        "company_email",
+        "company_address",
+        "city",
+        "state_or_country",
+        "marcs_cms_number",
+        "letter_url"
+      ],
+      "lookup_tab": "https://bsports123.github.io/desk-zero-data/#fda-warning-letters",
+      "lookup_data": "https://bsports123.github.io/desk-zero-data/data/fda_warning_letters_lookup.json",
+      "sample_csv": "https://bsports123.github.io/desk-zero-data/fda_warning_letters_sample_25_masked.csv",
+      "sample_repository": "https://github.com/bsports123/fda-warning-letters-lead-feed",
+      "whop_url": "https://whop.com/desk-zero/fda-warning-letters-compliance-lead-feed/",
+      "price": "$29/week or $99/month",
+      "active_response_countdown": {
+        "as_of": "2026-12-27",
+        "letters_with_open_window": 14,
+        "definition": "letters whose estimated response deadline (letter issue date + 15 US federal business days) is today or later, the same rule as the countdown board on the lookup tab",
+        "soonest_deadline": "2026-12-31",
+        "latest_deadline": "2027-01-11"
+      },
+      "urgency_tiers": {
+        "CRITICAL_ACTIVE": 14,
+        "DEADLINE_PASSED": 14,
+        "RECENT_30D": 54
+      },
+      "letter_issue_date_range": {
+        "start": "2026-01-20",
+        "end": "2026-12-17"
+      }
+    }
+  ],
+  "store": "https://whop.com/desk-zero/"
+}

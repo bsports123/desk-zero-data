@@ -1,3 +1,5 @@
+# LLM-readable overview: https://bsports123.github.io/desk-zero-data/llms.txt
+# Live machine-readable summary: https://bsports123.github.io/desk-zero-data/data/latest_summary.json
 User-agent: *
 Allow: /
 
