@@ -316,6 +316,43 @@ def build_formd(src_dir):
 
 
 # ------------------------------------------------------------------ FDA
+# Zero-PII lock for public hosting, identical to the rule used by
+# /workspace/desk-zero-hf-datasets/build_hf_packages.py:
+#   - recipient_name holds named individuals (e.g. "Mr. Nathan McFee"). Any non-empty
+#     value is replaced with the LOCK marker, exactly like FMCSA officer / Form D exec_name.
+#   - a company_name that is itself an individual's name (a sole practitioner named in the
+#     letter, detected because the recipient surname appears in it next to a personal
+#     credential such as M.D.) is replaced with the LOCK marker.
+FDA_CREDENTIAL = re.compile(r"\b(M\.?D\.?|D\.?O\.?|D\.?D\.?S\.?|D\.?M\.?D\.?|FACC|Ph\.?D\.?)(?=\W|$)")
+FDA_SAMPLE = "fda_warning_letters_sample_25_masked.csv"
+
+
+def fda_surname_tokens(name):
+    return [t for t in re.findall(r"[A-Za-z][A-Za-z'\-]+", name or "")
+            if len(t) >= 3 and t.lower() not in ("from", "salutation", "the", "and")]
+
+
+def fda_practitioner_company(company, recipient):
+    cn = company or ""
+    rn = (recipient or "").strip()
+    if rn and FDA_CREDENTIAL.search(cn):
+        return any(re.search(r"(?<!\w)" + re.escape(t) + r"(?!\w)", cn, re.I) for t in fda_surname_tokens(rn))
+    return False
+
+
+def lock_fda_names(row, raw_recipient, raw_company):
+    """Apply the FDA recipient-name + practitioner lock to one row. Returns cells changed."""
+    changed = 0
+    rn = (row.get("recipient_name") or "").strip()
+    if rn and rn != LOCK:
+        row["recipient_name"] = LOCK
+        changed += 1
+    if fda_practitioner_company(raw_company, raw_recipient) and (row.get("company_name") or "") != LOCK:
+        row["company_name"] = LOCK
+        changed += 1
+    return changed
+
+
 def build_fda(path):
     if not os.path.exists(path):
         raise SyncError("FDA source file not found: " + path)
@@ -324,7 +361,9 @@ def build_fda(path):
                "issuing_office", "subject_category", "recipient_name", "recipient_title", "company_email",
                "company_address", "city", "state_or_country", "marcs_cms_number", "letter_url"], "FDA")
     rows = []
+    raw_by_id = {}
     for r in sorted(fda, key=lambda r: (r["posted_date"], r["letter_issue_date"]), reverse=True):
+        raw_by_id[r["marcs_cms_number"]] = r
         rows.append({
             "posted_date": r["posted_date"],
             "letter_issue_date": r["letter_issue_date"],
@@ -346,6 +385,9 @@ def build_fda(path):
             "flag_named_exec": bool(r["recipient_name"].strip()),
             "flag_has_email": bool(r["company_email"].strip()),
         })
+    for row in rows:
+        raw = raw_by_id[row["marcs_cms_number"]]
+        lock_fda_names(row, raw["recipient_name"], raw["company_name"])
     dates = sorted(r["posted_date"] for r in fda if DATE_LIKE.match(r["posted_date"] or ""))
     m = re.search(r"(\d{4}-\d{2}-\d{2})", os.path.basename(path))
     if m:
@@ -361,14 +403,45 @@ def build_fda(path):
         "window": "FDA warning letters posted " + (dates[0] if dates else "?") + " to " + (dates[-1] if dates else "?"),
         "selection": "All " + str(len(fda)) + " FDA warning letters in the latest drop.",
     }
-    return path, meta, rows, {}
+    return path, meta, rows, {"fda_raw": raw_by_id}
+
+
+def fda_raw_index(path):
+    try:
+        return {r["marcs_cms_number"]: r for r in load_csv(path)}
+    except Exception:
+        return {}
+
+
+def sync_fda_sample(raw_by_id, write):
+    """Mask recipient / practitioner names in the public 25-row FDA sample CSV.
+    Returns (changed_cells, new_text or None)."""
+    p = os.path.join(HERE, FDA_SAMPLE)
+    if not os.path.exists(p):
+        return 0, None
+    with open(p, newline="", encoding="utf-8-sig") as f:
+        rd = csv.DictReader(f)
+        cols = rd.fieldnames
+        rows = list(rd)
+    with open(p, "rb") as f:
+        lineterminator = "\r\n" if b"\r\n" in f.read() else "\n"
+    changed = 0
+    for r in rows:
+        raw = raw_by_id.get(r.get("marcs_cms_number", ""), r)
+        changed += lock_fda_names(r, raw.get("recipient_name", ""), raw.get("company_name", ""))
+    import io
+    buf = io.StringIO()
+    w = csv.DictWriter(buf, fieldnames=cols, lineterminator=lineterminator)
+    w.writeheader()
+    w.writerows(rows)
+    return changed, buf.getvalue()
 
 
 # ------------------------------------------------------------------ audit
 LOCKED_FIELDS = {
     "fmcsa": ["zip", "phone", "email", "officer"],
     "form-d": ["street", "zip", "phone", "exec_name"],
-    "fda-warning-letters": ["company_address"],
+    "fda-warning-letters": ["company_address", "recipient_name"],
 }
 ID_FIELDS = {"docket", "usdot", "cik", "accession_number", "marcs_cms_number", "source_url", "filing_url", "letter_url"}
 
@@ -405,6 +478,10 @@ def audit_rows(dataset, rows, extra, problems):
                     if len(toks) >= 2 and re.search(r"\b" + HONORIFIC + r"\s+" + re.escape(toks[-1]) + r"\b", v):
                         problems.append(f"{dataset} row {i}: honorific + surname in {k}")
         if dataset == "fda-warning-letters":
+            raw = (extra or {}).get("fda_raw", {}).get(r.get("marcs_cms_number"))
+            if raw is not None and fda_practitioner_company(raw.get("company_name"), raw.get("recipient_name")) \
+                    and (r.get("company_name") or "") != LOCK:
+                problems.append(f"{dataset} row {i}: individual-practitioner company_name is not masked")
             v = r.get("company_email", "")
             if v and v != LOCK:
                 for part in [p.strip() for p in v.split(";") if p.strip()]:
@@ -433,6 +510,9 @@ def audit_public_files(problems):
             for part in [x.strip() for x in (r.get("company_email") or "").split(";") if x.strip()]:
                 if "@" in part and "*" not in part:
                     problems.append("fda sample: unmasked email")
+            rn = (r.get("recipient_name") or "").strip()
+            if rn and rn != LOCK:
+                problems.append("fda sample: recipient_name is not masked")
 
 
 
@@ -675,6 +755,8 @@ def main():
                 built["form-d"] = built["form-d"][:3] + ({"names": idx},)
             except SyncError:
                 pass
+            built["fda-warning-letters"] = built["fda-warning-letters"][:3] + (
+                {"fda_raw": fda_raw_index(args.fda_file)},)
         else:
             p, meta, rows, extra = build_fmcsa(args.fmcsa_dir)
             built["fmcsa"] = (p, meta, rows, extra)
@@ -692,9 +774,26 @@ def main():
         if not rows:
             problems.append(ds + ": zero rows")
         if extra is not None:
-            audit_rows(ds, rows, extra if "names" in extra else {"names": {}}, problems)
+            audit_rows(ds, rows, extra if ("names" in extra or "fda_raw" in extra) else {"names": {}}, problems)
         log(f"{ds}: {len(rows)} rows from {os.path.relpath(src, WORKSPACE) if not args.audit_only else os.path.relpath(src, HERE)}")
     audit_public_files(problems)
+
+    sample_changed, sample_text = 0, None
+    if "fda-warning-letters" in built:
+        raw_idx = built["fda-warning-letters"][3].get("fda_raw") or fda_raw_index(args.fda_file)
+        sample_changed, sample_text = sync_fda_sample(raw_idx, False)
+        if args.audit_only:
+            if sample_changed:
+                problems.append(f"{FDA_SAMPLE}: {sample_changed} FDA recipient/practitioner name cell(s) not masked")
+        else:
+            # A refresh masks the sample itself; audit the sample as it will be written.
+            problems[:] = [p for p in problems if p != "fda sample: recipient_name is not masked"]
+            if sample_text is not None:
+                import io
+                for r in csv.DictReader(io.StringIO(sample_text)):
+                    rn = (r.get("recipient_name") or "").strip()
+                    if rn and rn != LOCK:
+                        problems.append("fda sample: recipient_name is not masked")
 
     summary_path = os.path.join(args.out_dir, SUMMARY_NAME)
     summary_text = None
@@ -760,6 +859,10 @@ def main():
         atomic_write(out, new)
         changed += 1
         log(f"  {targets[ds]}: updated")
+    if sample_text is not None and sample_changed:
+        atomic_write(os.path.join(HERE, FDA_SAMPLE), sample_text)
+        changed += 1
+        log(f"  {FDA_SAMPLE}: updated ({sample_changed} name cell(s) locked)")
     if summary_text is not None:
         old_s = open(summary_path, encoding="utf-8").read() if os.path.exists(summary_path) else None
         if old_s == summary_text:

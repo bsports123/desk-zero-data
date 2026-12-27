@@ -193,7 +193,7 @@ const FEEDS = {
     price: "$29/week or $99/month",
     ctaTitle: "Unlock full emails and street addresses",
     ctaText: "The daily FDA Warning Letters drop includes the full company email and address wherever FDA published them. $29/week or $99/month.",
-    visible: "<p><b>Visible here:</b> company name, posted and issue dates, estimated 15-business-day response deadline, urgency tier, issuing office, subject category, recipient name and title where FDA named one, city, state or country, MARCS-CMS number and the fda.gov letter.</p><p><b>Masked:</b> street address is locked. A published email is shown only as the first character plus the domain, for example j***@domain.com. The subscriber CSV has the full email.</p>",
+    visible: "<p><b>Visible here:</b> company name, posted and issue dates, estimated 15-business-day response deadline, urgency tier, issuing office, subject category, recipient title where FDA listed one (recipient names are locked), city, state or country, MARCS-CMS number and the fda.gov letter.</p><p><b>Masked:</b> street address is locked. A published email is shown only as the first character plus the domain, for example j***@domain.com. The subscriber CSV has the full email.</p>",
     notes: "<p><b>Active 15-day deadline</b> is the CRITICAL_ACTIVE tier: the estimated response deadline is still ahead. FDA asks for a written response within 15 business days of the letter.</p><p><b>Has Named Exec</b> means the published letter names a recipient. <b>Has Email (Unlockable)</b> means FDA published a company email, shown here only in masked form.</p><p>This lookup includes all 82 letters posted from Nov 17 to Dec 22, 2026.</p>",
     legend: "82-letter lookup · 25-row masked sample still downloadable"
   }
