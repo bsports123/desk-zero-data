@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
+  <url>
+    <loc>https://bsports123.github.io/desk-zero-data/</loc>
+    <lastmod>2026-12-27</lastmod>
+  </url>
+  <url>
+    <loc>https://bsports123.github.io/desk-zero-data/fmcsa_sample_25_anonymized.csv</loc>
+    <lastmod>2026-12-27</lastmod>
+  </url>
+  <url>
+    <loc>https://bsports123.github.io/desk-zero-data/form_d_sample_25_anonymized.csv</loc>
+    <lastmod>2026-12-27</lastmod>
+  </url>
+  <url>
+    <loc>https://bsports123.github.io/desk-zero-data/fda_warning_letters_sample_25_masked.csv</loc>
+    <lastmod>2026-12-27</lastmod>
+  </url>
+</urlset>

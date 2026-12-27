@@ -8,6 +8,327 @@
 <meta property="og:title" content="Desk Zero Data: public-record sample explorer">
 <meta property="og:description" content="Searchable samples of three public-record CSV feeds: FMCSA insurance lapses, SEC Form D operating-company raises, and FDA warning letters.">
 <meta property="og:type" content="website">
+<link rel="canonical" href="https://bsports123.github.io/desk-zero-data/">
+<meta property="og:url" content="https://bsports123.github.io/desk-zero-data/">
+<meta property="og:site_name" content="Desk Zero Data">
+<meta property="og:locale" content="en_US">
+<meta name="twitter:card" content="summary">
+<meta name="twitter:site" content="@tapeandodds">
+<meta name="twitter:title" content="Desk Zero Data: public-record sample explorer">
+<meta name="twitter:description" content="Searchable samples of three public-record CSV feeds: FMCSA insurance lapses, SEC Form D operating-company raises, and FDA warning letters.">
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "DataCatalog",
+  "@id": "https://bsports123.github.io/desk-zero-data/#catalog",
+  "name": "Desk Zero Data",
+  "description": "Public-record B2B lead datasets from Desk Zero: FMCSA motor carriers suspended after an insurance cancellation, operating companies that filed a new SEC Form D, and companies that received an FDA warning letter. Free masked 25-row samples are browsable in the interactive explorer.",
+  "url": "https://bsports123.github.io/desk-zero-data/",
+  "creator": {
+    "@type": "Organization",
+    "name": "Desk Zero",
+    "url": "https://whop.com/desk-zero/"
+  },
+  "publisher": {
+    "@type": "Organization",
+    "name": "Desk Zero",
+    "url": "https://whop.com/desk-zero/"
+  },
+  "keywords": [
+    "B2B leads",
+    "public records",
+    "CSV dataset",
+    "FMCSA",
+    "SEC Form D",
+    "FDA warning letters"
+  ],
+  "dataset": [
+    {
+      "@id": "https://bsports123.github.io/desk-zero-data/#fmcsa"
+    },
+    {
+      "@id": "https://bsports123.github.io/desk-zero-data/#form-d"
+    },
+    {
+      "@id": "https://bsports123.github.io/desk-zero-data/#fda-warning-letters"
+    }
+  ]
+}
+</script>
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "Dataset",
+  "@id": "https://bsports123.github.io/desk-zero-data/#fmcsa",
+  "name": "FMCSA Trucking Insurance-Lapse & Authority-Suspension CSV Feed",
+  "alternateName": "FMCSA insurance lapse leads",
+  "description": "Daily CSV of U.S. motor carriers whose FMCSA operating authority was suspended or inactivated because their liability insurance was cancelled. Each row carries the event date, docket and USDOT numbers, carrier name, location, phone, email, officer, power units, authority type, suspension reason, current status and whether authority was reinstated, plus the last BIPD liability insurer and its cancellation date. Routine TERM/REPL insurance renewals are filtered out, so the list starts from carriers that were actually suspended. Built for commercial trucking insurance agencies, freight factoring companies and DOT compliance consultants. The downloadable file is a free 25-row anonymized sample; subscriber files are unmasked.",
+  "url": "https://bsports123.github.io/desk-zero-data/#fmcsa",
+  "sameAs": [
+    "https://github.com/bsports123/fmcsa-trucking-insurance-lapse-feed",
+    "https://whop.com/desk-zero/trucking-insurance-lapse-feed/"
+  ],
+  "creator": {
+    "@type": "Organization",
+    "name": "Desk Zero",
+    "url": "https://whop.com/desk-zero/"
+  },
+  "publisher": {
+    "@type": "Organization",
+    "name": "Desk Zero",
+    "url": "https://whop.com/desk-zero/"
+  },
+  "keywords": [
+    "FMCSA",
+    "trucking insurance leads",
+    "insurance lapse",
+    "authority suspension",
+    "motor carrier",
+    "USDOT",
+    "freight factoring",
+    "commercial trucking insurance",
+    "DOT compliance",
+    "B2B leads",
+    "CSV dataset"
+  ],
+  "variableMeasured": [
+    "event_date",
+    "docket",
+    "usdot",
+    "legal_name",
+    "dba_name",
+    "state",
+    "city",
+    "zip",
+    "phone",
+    "email",
+    "officer",
+    "power_units",
+    "authority_type",
+    "event_reason",
+    "latest_status",
+    "latest_status_date",
+    "reinstated_since_event",
+    "last_bipd_insurer",
+    "last_bipd_cancel_effective",
+    "last_bipd_filing_reason"
+  ],
+  "measurementTechnique": "Extracted and filtered from official public records published by the source agency.",
+  "temporalCoverage": "2026-12-21/2026-12-25",
+  "isAccessibleForFree": true,
+  "includedInDataCatalog": {
+    "@type": "DataCatalog",
+    "@id": "https://bsports123.github.io/desk-zero-data/#catalog",
+    "name": "Desk Zero Data"
+  },
+  "distribution": [
+    {
+      "@type": "DataDownload",
+      "name": "FMCSA Trucking Insurance-Lapse & Authority-Suspension CSV Feed (25-row masked sample)",
+      "encodingFormat": "text/csv",
+      "contentUrl": "https://bsports123.github.io/desk-zero-data/fmcsa_sample_25_anonymized.csv"
+    }
+  ],
+  "offers": {
+    "@type": "AggregateOffer",
+    "name": "FMCSA Trucking Insurance-Lapse & Authority-Suspension CSV Feed subscription",
+    "url": "https://whop.com/desk-zero/trucking-insurance-lapse-feed/",
+    "priceCurrency": "USD",
+    "lowPrice": "29",
+    "highPrice": "89",
+    "offerCount": 2,
+    "availability": "https://schema.org/InStock"
+  },
+  "spatialCoverage": {
+    "@type": "Place",
+    "name": "United States"
+  }
+}
+</script>
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "Dataset",
+  "@id": "https://bsports123.github.io/desk-zero-data/#form-d",
+  "name": "SEC Form D Capital-Raise Lead CSV Feed",
+  "alternateName": "SEC Form D leads",
+  "description": "Weekday CSV of operating companies that filed a new Form D notice of exempt securities offering with the SEC, with pooled investment funds, amendments and repeat filings removed. Each row carries the filing date, issuer name, CIK, accession number, entity type, year incorporated, industry group, revenue range, address, phone, offering amount, amount sold, amount remaining, investor count, minimum investment, securities offered, date of first sale, federal exemptions, and the named executives, directors and signer. Built for B2B sales teams, recruiters, commercial banks, law firms and agencies that reach companies soon after they raise private capital. The downloadable file is a free 25-row anonymized sample; subscriber files are unmasked.",
+  "url": "https://bsports123.github.io/desk-zero-data/#form-d",
+  "sameAs": [
+    "https://github.com/bsports123/sec-form-d-capital-raise-feed",
+    "https://whop.com/desk-zero/sec-form-d-capital-raise-feed/"
+  ],
+  "creator": {
+    "@type": "Organization",
+    "name": "Desk Zero",
+    "url": "https://whop.com/desk-zero/"
+  },
+  "publisher": {
+    "@type": "Organization",
+    "name": "Desk Zero",
+    "url": "https://whop.com/desk-zero/"
+  },
+  "keywords": [
+    "SEC Form D",
+    "SEC EDGAR",
+    "Form D filings",
+    "private placement",
+    "capital raise",
+    "startup funding",
+    "venture capital",
+    "Regulation D",
+    "B2B leads",
+    "lead generation",
+    "CSV dataset"
+  ],
+  "variableMeasured": [
+    "filing_date",
+    "issuer_name",
+    "cik",
+    "accession_number",
+    "entity_type",
+    "year_incorporated",
+    "industry_group",
+    "revenue_range",
+    "street",
+    "city",
+    "state",
+    "zip",
+    "phone",
+    "total_offering_amount",
+    "total_amount_sold",
+    "total_remaining",
+    "investors_count",
+    "minimum_investment",
+    "securities_offered",
+    "equity_offered",
+    "date_of_first_sale",
+    "first_sale_yet_to_occur",
+    "federal_exemptions",
+    "exec_name",
+    "exec_title",
+    "exec_relationships",
+    "related_persons_count",
+    "related_persons",
+    "signer_name",
+    "signer_title",
+    "sales_compensation_recipients",
+    "filings_by_issuer_in_window",
+    "filing_url"
+  ],
+  "measurementTechnique": "Extracted and filtered from official public records published by the source agency.",
+  "temporalCoverage": "2026-12-21/2026-12-23",
+  "isAccessibleForFree": true,
+  "includedInDataCatalog": {
+    "@type": "DataCatalog",
+    "@id": "https://bsports123.github.io/desk-zero-data/#catalog",
+    "name": "Desk Zero Data"
+  },
+  "distribution": [
+    {
+      "@type": "DataDownload",
+      "name": "SEC Form D Capital-Raise Lead CSV Feed (25-row masked sample)",
+      "encodingFormat": "text/csv",
+      "contentUrl": "https://bsports123.github.io/desk-zero-data/form_d_sample_25_anonymized.csv"
+    }
+  ],
+  "offers": {
+    "@type": "AggregateOffer",
+    "name": "SEC Form D Capital-Raise Lead CSV Feed subscription",
+    "url": "https://whop.com/desk-zero/sec-form-d-capital-raise-feed/",
+    "priceCurrency": "USD",
+    "lowPrice": "39",
+    "highPrice": "99",
+    "offerCount": 2,
+    "availability": "https://schema.org/InStock"
+  },
+  "spatialCoverage": {
+    "@type": "Place",
+    "name": "United States"
+  }
+}
+</script>
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "Dataset",
+  "@id": "https://bsports123.github.io/desk-zero-data/#fda-warning-letters",
+  "name": "FDA Warning Letters Compliance Lead CSV Feed",
+  "alternateName": "FDA warning letter leads",
+  "description": "Weekday CSV of companies that received an FDA warning letter, built from the letters FDA publishes on fda.gov. Each row carries the posted date, letter issue date, estimated 15-business-day response deadline, urgency tier, company name, issuing FDA office, violation category, recipient name and title, and the company email and address where FDA published them, plus the MARCS-CMS number and letter URL. Built for FDA compliance consultants, regulatory attorneys, cGMP and QMS vendors, pharmaceutical, medical device and dietary supplement quality firms, and food-safety firms. The downloadable file is a free 25-row masked sample; subscriber files are unmasked.",
+  "url": "https://bsports123.github.io/desk-zero-data/#fda-warning-letters",
+  "sameAs": [
+    "https://github.com/bsports123/fda-warning-letters-lead-feed",
+    "https://whop.com/desk-zero/fda-warning-letters-compliance-lead-feed/"
+  ],
+  "creator": {
+    "@type": "Organization",
+    "name": "Desk Zero",
+    "url": "https://whop.com/desk-zero/"
+  },
+  "publisher": {
+    "@type": "Organization",
+    "name": "Desk Zero",
+    "url": "https://whop.com/desk-zero/"
+  },
+  "keywords": [
+    "FDA warning letters",
+    "FDA compliance",
+    "regulatory compliance",
+    "cGMP",
+    "pharma compliance",
+    "medical device compliance",
+    "dietary supplements",
+    "food safety",
+    "quality management",
+    "B2B leads",
+    "CSV dataset"
+  ],
+  "variableMeasured": [
+    "posted_date",
+    "letter_issue_date",
+    "response_deadline_est",
+    "urgency_tier",
+    "company_name",
+    "issuing_office",
+    "subject_category",
+    "recipient_name",
+    "recipient_title",
+    "company_email",
+    "company_address",
+    "city",
+    "state_or_country",
+    "marcs_cms_number",
+    "letter_url"
+  ],
+  "measurementTechnique": "Extracted and filtered from official public records published by the source agency.",
+  "temporalCoverage": "2026-11-17/2026-12-22",
+  "isAccessibleForFree": true,
+  "includedInDataCatalog": {
+    "@type": "DataCatalog",
+    "@id": "https://bsports123.github.io/desk-zero-data/#catalog",
+    "name": "Desk Zero Data"
+  },
+  "distribution": [
+    {
+      "@type": "DataDownload",
+      "name": "FDA Warning Letters Compliance Lead CSV Feed (25-row masked sample)",
+      "encodingFormat": "text/csv",
+      "contentUrl": "https://bsports123.github.io/desk-zero-data/fda_warning_letters_sample_25_masked.csv"
+    }
+  ],
+  "offers": {
+    "@type": "AggregateOffer",
+    "name": "FDA Warning Letters Compliance Lead CSV Feed subscription",
+    "url": "https://whop.com/desk-zero/fda-warning-letters-compliance-lead-feed/",
+    "priceCurrency": "USD",
+    "lowPrice": "29",
+    "highPrice": "99",
+    "offerCount": 2,
+    "availability": "https://schema.org/InStock"
+  }
+}
+</script>
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' fill='%230B0F14'/%3E%3Ctext x='16' y='21.5' font-family='monospace' font-size='13' font-weight='600' fill='%23E6EDF3' text-anchor='middle'%3EDZ%3C/text%3E%3C/svg%3E">
 <style>
 @font-face{font-family:"Plex Sans";src:url("fonts/plex-sans.woff") format("woff");font-weight:100 900;font-display:swap}

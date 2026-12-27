@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://bsports123.github.io/desk-zero-data/sitemap.xml
