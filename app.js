@@ -1,353 +1,408 @@
+const LOCK = "LOCKED \u2014 Included in Whop CSV";
+
 const FEEDS = {
   fmcsa: {
-    file: "fmcsa_sample_25_anonymized.csv",
-    title: "FMCSA Insurance-Lapse & Authority-Suspension Feed",
-    desc: "Motor carriers whose FMCSA operating authority was suspended or inactivated because their insurance was cancelled. Built for commercial trucking insurance agencies, freight factoring companies and DOT compliance consultants.",
-    src: "Source: FMCSA public records<br>Cadence: daily CSV",
-    stats: [
-      ["678", "Carriers suspended for insurance cancellation, last 7 days", false],
-      ["3,252", "Same, last 30 days", false],
-      ["99.6%", "7-day rows with a phone number on file", true],
-      ["97%", "TERM/REPL renewal noise filtered out", true]
-    ],
-    catLabel: "Reason",
-    catCol: "event_reason",
-    catShort: v => v.startsWith("Involuntary") ? "Involuntary suspension" : v.startsWith("Inactivated") ? "Inactivated, 35-day period elapsed" : v,
-    numeric: ["power_units"],
-    dates: ["event_date", "latest_status_date", "last_bipd_cancel_effective"],
-    wrap: ["event_reason", "authority_type"],
+    hash: "#fmcsa",
+    data: "data/fmcsa_lookup.json",
+    sample: "fmcsa_sample_25_anonymized.csv",
+    title: "FMCSA insurance-lapse & authority-suspension lookup",
+    desc: "Motor carriers whose operating authority was suspended or inactivated after a liability-insurance cancellation. Carrier name, USDOT, docket, state and fleet size are visible. Phone, email, officer and ZIP are locked.",
+    src: "Source: FMCSA public records<br>Slice: latest 7-day drop",
+    stateCol: "state",
+    dateCol: "event_date",
     defaultSort: ["event_date", -1],
-    legendRight: "20 sample columns, 22 subscriber columns",
-    schemaCount: "22 columns",
-    schema: [
-      ["event_date","Date of the insurance-lapse suspension or inactivation","open"],
-      ["docket","MC docket number","mask"],
-      ["usdot","USDOT number","mask"],
-      ["legal_name","Carrier legal name","mask"],
-      ["dba_name","Doing-business-as name, if any","mask"],
-      ["state","Carrier state","open"],
-      ["city","Carrier city","mask"],
-      ["zip","ZIP code","mask"],
-      ["phone","Phone number on file","mask"],
-      ["email","Email on file","mask"],
-      ["officer","Company officer on file","mask"],
-      ["power_units","Power units (fleet size)","open"],
-      ["authority_type","Authority type","open"],
-      ["event_reason","Reason recorded for the suspension event","open"],
-      ["status_at_event","Authority status at the event","sub"],
-      ["latest_status","Current authority status","open"],
-      ["latest_reason","Current status reason","sub"],
-      ["latest_status_date","Date of the current status","open"],
-      ["reinstated_since_event","Whether authority was reinstated after the event","open"],
-      ["last_bipd_insurer","Last BIPD liability insurer on file","open"],
-      ["last_bipd_cancel_effective","Effective date of that insurer cancellation","open"],
-      ["last_bipd_filing_reason","Filing reason on the last BIPD record (CANCEL or TERM/REPL)","open"]
+    searchCols: ["legal_name","dba_name","usdot","docket","state","city","authority_type","event_reason","event_reason_full","latest_status","last_bipd_insurer","power_units"],
+    columns: [
+      ["event_date","Event", "dim"],
+      ["legal_name","Carrier", "name"],
+      ["usdot","USDOT", ""],
+      ["state","State", ""],
+      ["power_units","Units", "num"],
+      ["event_reason","Reason", ""],
+      ["latest_status","Status", ""]
     ],
-    notes: `<p><b>The 97% renewal trap.</b> Treating upcoming or recent insurance cancellation dates as "about to lapse" leads mostly finds routine TERM/REPL renewals, where one policy ends and a replacement is filed.</p>
-      <table>
-        <tr><td>Past BIPD cancellations dated Nov 1 to Dec 10, 2026, filed as TERM/REPL, later followed by an insurance suspension</td><td class="r">about 3%</td></tr>
-        <tr><td>CANCEL filings on previously active carriers, later followed by a suspension</td><td class="r">about 87%</td></tr>
-      </table>
-      <p style="margin-top:12px">This feed starts from carriers whose authority was actually suspended or inactivated for an insurance cancellation, which removes that renewal noise.</p>
-      <table>
-        <tr><td>Last 7 days (Dec 19 to 26): still inactive</td><td class="r">625 of 678</td></tr>
-        <tr><td>Last 7 days: with email</td><td class="r">678 of 678</td></tr>
-        <tr><td>Last 7 days: with last liability insurer</td><td class="r">401 of 678</td></tr>
-        <tr><td>Last 30 days (Nov 26 to Dec 26): still inactive</td><td class="r">2,446 of 3,252</td></tr>
-      </table>
-      <p style="margin-top:12px">Top states, last 7 days: TX 85, CA 82, FL 45, PA 43, IL 35, GA 35.</p>`,
-    ctaTitle: "Get the full, unmasked daily files",
-    ctaText: "Each daily drop includes the 7-day and 30-day insurance-lapse lists with names, phone numbers, emails and officer names unmasked.",
+    chips: [
+      ["all","All", () => true],
+      ["revoked","Authority Revoked / Suspended", r => r.flag_revoked],
+      ["lapse","Active Insurance Lapse", r => r.flag_active_lapse],
+      ["fleet","Fleet 5+ Power Units", r => r.flag_fleet5]
+    ],
+    kpis: rows => {
+      const states = new Set(rows.map(r => r.state).filter(Boolean)).size;
+      return [
+        [String(rows.length), "Searchable carriers", false],
+        [String(rows.filter(r => r.flag_active_lapse).length), "Still suspended for insurance lapse", true],
+        [String(rows.filter(r => r.flag_fleet5).length), "Fleets with 5+ power units", false],
+        [String(states), "States covered", false]
+      ];
+    },
+    detailTitle: r => r.legal_name + (r.dba_name ? " d/b/a " + r.dba_name : ""),
+    detailSub: r => "USDOT " + r.usdot + "  ·  " + r.docket + "  ·  " + (r.city ? r.city + ", " : "") + r.state,
+    fields: [
+      ["Event date","event_date"],
+      ["USDOT","usdot"],
+      ["Docket","docket"],
+      ["State","state"],
+      ["City","city"],
+      ["Power units","power_units"],
+      ["Authority","authority_type"],
+      ["Reason","event_reason_full"],
+      ["Latest status","latest_status"],
+      ["Status date","latest_status_date"],
+      ["Reinstated","reinstated_since_event"],
+      ["Last BIPD insurer","last_bipd_insurer"],
+      ["Cancel effective","last_bipd_cancel_effective"],
+      ["Filing reason","last_bipd_filing_reason"],
+      ["ZIP","zip", true],
+      ["Phone","phone", true],
+      ["Email","email", true],
+      ["Officer","officer", true]
+    ],
+    source: r => [r.source_url, "Open FMCSA SAFER snapshot"],
     store: "https://whop.com/desk-zero/trucking-insurance-lapse-feed/",
-    weekly: ["https://whop.com/checkout/plan_luEyHWTuFsqm6", "Weekly $29"],
-    monthly: ["https://whop.com/checkout/plan_IdKvgs95EdhFE", "Monthly $89"],
-    repo: "https://github.com/bsports123/fmcsa-trucking-insurance-lapse-feed"
+    price: "$29/week or $89/month",
+    ctaTitle: "Unlock phones, emails and officer names",
+    ctaText: "The daily FMCSA drop includes the 7-day and 30-day insurance-lapse lists with contact fields unmasked. $29/week or $89/month.",
+    visible: "<p><b>Visible here:</b> carrier legal name, DBA, USDOT, docket, city, state, power units, authority type, suspension reason, current status, reinstatement flag, and the last BIPD insurer.</p><p><b>Locked:</b> phone, email, officer and ZIP, shown as LOCKED — Included in Whop CSV when the source file has a value.</p><p>Each record links to the FMCSA SAFER company snapshot for that USDOT.</p>",
+    notes: "<p><b>Insurance cancellation, not renewal noise.</b> This lookup is drawn from carriers whose authority was actually suspended or inactivated because insurance was cancelled. Routine TERM/REPL renewals are filtered out of the source feed.</p><p><b>Authority Revoked / Suspended</b> marks carriers inactivated after the 35-day insurance compliance period elapsed. <b>Active Insurance Lapse</b> marks carriers that have not been reinstated since the event.</p><p>The free lookup holds 250 carriers from the 7-day drop. The subscriber files carry the full 7-day and 30-day lists.</p>",
+    legend: "250-carrier lookup slice · 25-row anonymized sample still downloadable"
   },
   formd: {
-    file: "form_d_sample_25_anonymized.csv",
-    title: "SEC Form D Capital-Raise Lead Feed",
-    desc: "Operating companies that filed a new Form D with the SEC, with pooled funds, amendments and repeat filings removed. Built for B2B sales teams, recruiters, commercial banks, law firms and agencies that reach companies soon after they raise private capital.",
-    src: "Source: SEC EDGAR Form D<br>Cadence: weekday CSV",
-    stats: [
-      ["195", "Operating-company raises kept, last 7 days", false],
-      ["1,036", "Same, last 30 days", false],
-      ["79%", "Pooled-fund and amendment noise stripped, last 7 days", true],
-      ["100%", "With issuer phone and a named executive or director", true]
-    ],
-    catLabel: "Industry",
-    catCol: "industry_group",
-    catShort: v => v,
-    numeric: ["year_incorporated","total_offering_amount","total_amount_sold","total_remaining","investors_count","minimum_investment","related_persons_count","filings_by_issuer_in_window"],
-    money: ["total_offering_amount","total_amount_sold","total_remaining","minimum_investment"],
-    dates: ["filing_date","date_of_first_sale"],
-    wrap: ["securities_offered","related_persons","exec_title","signer_title"],
+    hash: "#form-d",
+    data: "data/form_d_lookup.json",
+    sample: "form_d_sample_25_anonymized.csv",
+    title: "SEC Form D capital-raise lookup",
+    desc: "Operating companies that filed a new Form D notice of exempt offering. Issuer name, CIK, industry, raise size and the SEC filing link are visible. Street, phone, ZIP and executive names are locked.",
+    src: "Source: SEC EDGAR Form D<br>Slice: 250 most recent leads",
+    stateCol: "state",
+    dateCol: "filing_date",
     defaultSort: ["filing_date", -1],
-    legendRight: "33 sample columns, 33 subscriber columns",
-    schemaCount: "33 columns",
-    schema: [
-      ["filing_date","Date the Form D was filed on EDGAR","open"],
-      ["issuer_name","Company name","mask"],
-      ["cik","SEC CIK number","mask"],
-      ["accession_number","EDGAR accession number","mask"],
-      ["entity_type","Corporation, LLC, LP, etc.","open"],
-      ["year_incorporated","Year of incorporation, if reported","open"],
-      ["industry_group","Industry group selected on the filing","open"],
-      ["revenue_range","Revenue range, if disclosed","open"],
-      ["street","Issuer street address","mask"],
-      ["city","Issuer city","mask"],
-      ["state","Issuer state or country code","open"],
-      ["zip","ZIP code","mask"],
-      ["phone","Issuer phone number","mask"],
-      ["total_offering_amount","Total offering amount (or Indefinite)","open"],
-      ["total_amount_sold","Amount sold so far","open"],
-      ["total_remaining","Amount remaining","open"],
-      ["investors_count","Number of investors already in","open"],
-      ["minimum_investment","Minimum investment accepted","open"],
-      ["securities_offered","Equity, debt, SAFE, option, etc.","open"],
-      ["equity_offered","Whether equity was offered","open"],
-      ["date_of_first_sale","Date of first sale, if a sale has occurred","open"],
-      ["first_sale_yet_to_occur","Whether the first sale is yet to occur","open"],
-      ["federal_exemptions","Exemptions claimed (for example 06b)","open"],
-      ["exec_name","Executive officer, or director if none listed","mask"],
-      ["exec_title","That person's title or clarification","open"],
-      ["exec_relationships","Relationships checked on the filing","open"],
-      ["related_persons_count","Number of named related persons","open"],
-      ["related_persons","All named related persons with titles","mask"],
-      ["signer_name","Person who signed the filing","mask"],
-      ["signer_title","Signer's title","open"],
-      ["sales_compensation_recipients","Placement agents or brokers, if listed","mask"],
-      ["filings_by_issuer_in_window","New filings by this issuer in the window","open"],
-      ["filing_url","Link to the filing on SEC EDGAR","mask"]
+    searchCols: ["issuer_name","cik","accession_number","state","city","industry_group","entity_type","securities_offered","exec_title","revenue_range"],
+    columns: [
+      ["filing_date","Filed", "dim"],
+      ["issuer_name","Issuer", "name"],
+      ["cik","CIK", ""],
+      ["state","State", ""],
+      ["industry_group","Industry", "wrap"],
+      ["total_offering_amount","Offering", "num"],
+      ["total_amount_sold","Sold", "num"]
     ],
-    notes: `<p><b>Why most raw Form D filings are noise for outreach.</b> A raw download is mostly not a list of companies that just raised money. Last 7 days (Dec 19 to 26, 2026):</p>
-      <table>
-        <tr><td>Form D and D/A filings on EDGAR</td><td class="r">930</td></tr>
-        <tr><td>D/A amendments (updates or renewals of offerings already announced)</td><td class="r">-282</td></tr>
-        <tr><td>New filings by pooled investment funds</td><td class="r">-380</td></tr>
-        <tr><td>Other fund-style vehicles (3(c) exclusions, "Investing", SPV / fund / REIT-style names, manager-only related persons)</td><td class="r">-65</td></tr>
-        <tr><td>Repeat new filings by the same issuer in the window</td><td class="r">-8</td></tr>
-        <tr class="total"><td>Operating-company raises kept</td><td class="r">195</td></tr>
-      </table>
-      <p style="margin-top:12px">Removed: 735 of 930 (79%). Over the last 30 days, 4,234 of 5,270 filings (80.3%) were removed the same way.</p>
-      <table>
-        <tr><td>Last 7 days: already reporting money raised</td><td class="r">165 of 195</td></tr>
-        <tr><td>Last 7 days: median amount sold</td><td class="r">$385,000</td></tr>
-        <tr><td>Last 30 days: median amount sold</td><td class="r">$525,000</td></tr>
-      </table>
-      <p style="margin-top:12px">Top industries, last 7 days: Other Technology 66, Other 31, Biotechnology 12, Other Health Care 11, Manufacturing 11. Form D does not include email addresses.</p>`,
-    ctaTitle: "Get the full, unmasked weekday files",
-    ctaText: "Each weekday drop includes the 7-day and 30-day operating-company lists with company names, addresses, phone numbers, executive names and EDGAR links unmasked.",
+    chips: [
+      ["all","All", () => true],
+      ["m1","$1M+ Raises", r => r.flag_1m],
+      ["m5","$5M+ Raises", r => r.flag_5m],
+      ["new","New Filings (Non-Amendment)", r => r.new_filing]
+    ],
+    kpis: rows => {
+      const states = new Set(rows.map(r => r.state).filter(Boolean)).size;
+      return [
+        [String(rows.length), "Searchable Form D issuers", false],
+        [String(rows.filter(r => r.flag_1m).length), "Offerings of $1M or more", true],
+        [String(rows.filter(r => r.flag_5m).length), "Offerings of $5M or more", false],
+        [String(states), "States covered", false]
+      ];
+    },
+    detailTitle: r => r.issuer_name,
+    detailSub: r => "CIK " + r.cik + "  ·  " + r.accession_number + "  ·  " + (r.city ? r.city + ", " : "") + r.state,
+    fields: [
+      ["Filing date","filing_date"],
+      ["CIK","cik"],
+      ["Accession","accession_number"],
+      ["Entity type","entity_type"],
+      ["Industry","industry_group"],
+      ["Revenue range","revenue_range"],
+      ["City","city"],
+      ["State","state"],
+      ["Offering amount","total_offering_amount", false, "money"],
+      ["Amount sold","total_amount_sold", false, "money"],
+      ["Remaining","total_remaining", false, "money"],
+      ["Investors","investors_count"],
+      ["Securities","securities_offered"],
+      ["First sale","date_of_first_sale"],
+      ["Exemption","federal_exemptions"],
+      ["Executive title","exec_title"],
+      ["Related persons","related_persons_count"],
+      ["Street","street", true],
+      ["ZIP","zip", true],
+      ["Phone","phone", true],
+      ["Executive name","exec_name", true]
+    ],
+    source: r => [r.filing_url, "Open SEC EDGAR filing"],
     store: "https://whop.com/desk-zero/sec-form-d-capital-raise-feed/",
-    weekly: ["https://whop.com/checkout/plan_8At5j5VFkQ8FU", "Weekly $39"],
-    monthly: ["https://whop.com/checkout/plan_6MgigUlxMjYmd", "Monthly $99"],
-    repo: "https://github.com/bsports123/sec-form-d-capital-raise-feed"
+    price: "$39/week or $99/month",
+    ctaTitle: "Unlock street, phone and executive names",
+    ctaText: "The daily SEC Form D drop includes operating-company raises with address, phone and named executives unmasked. $39/week or $99/month.",
+    visible: "<p><b>Visible here:</b> issuer name, CIK, accession number, city, state, industry, offering amount, amount sold, investor count, executive title and the SEC filing URL.</p><p><b>Locked:</b> street address, ZIP, phone and executive name.</p><p>Raise-size chips use the offering amount. If the offering is marked Indefinite, the amount sold is used instead.</p>",
+    notes: "<p><b>Operating companies only.</b> The source feed removes pooled investment funds, Form D/A amendments and repeat filings by the same issuer, so every row in this lookup is a new filing rather than an amendment.</p><p>The free lookup holds the 250 most recent issuers from the 30-day lead file. The subscriber files carry the full 7-day and 30-day lists.</p>",
+    legend: "250-issuer lookup slice · 25-row anonymized sample still downloadable",
+    moneyCols: ["total_offering_amount","total_amount_sold","total_remaining"]
   },
   fda: {
-    file: "fda_warning_letters_sample_25_masked.csv",
-    title: "FDA Warning Letters Compliance Lead Feed",
-    desc: "Companies that received an FDA warning letter, with the estimated 15-business-day response deadline, urgency tier, issuing office, violation category, and the recipient, email and address published on the letter. Built for FDA compliance consultants, regulatory attorneys, cGMP and QMS vendors, pharma, device and supplement quality firms, and food-safety firms.",
-    src: "Source: FDA warning letters (fda.gov)<br>Cadence: weekday CSV",
-    stats: [
-      ["82", "Warning letters posted Nov 17 to Dec 22, 2026", false],
-      ["14", "CRITICAL_ACTIVE: estimated response deadline still open", false],
-      ["51%", "Rows naming the recipient (42 of 82)", true],
-      ["79%", "Rows with the company address (65 of 82)", true]
-    ],
+    hash: "#fda-warning-letters",
+    data: "data/fda_warning_letters_lookup.json",
+    sample: "fda_warning_letters_sample_25_masked.csv",
+    title: "FDA warning letters lookup",
+    desc: "Companies that received an FDA warning letter. Company name, MARCS-CMS number, issuing office, violation category, estimated response deadline and the fda.gov letter are visible. Street address is locked, and emails are partially masked.",
+    src: "Source: FDA warning letters<br>Slice: all 82 letters in the latest drop",
     stateCol: "state_or_country",
-    stateLabel: "State / country",
-    catLabel: "Issuing office",
-    catCol: "issuing_office",
-    catShort: v => v.replace("Center for Drug Evaluation and Research (CDER)", "CDER").replace("Center for Devices and Radiological Health", "CDRH").replace("Center for Biologics Evaluation and Research (CBER)", "CBER").replace("Center for Veterinary Medicine", "CVM").replace("Office of Inspections and Investigations", "Inspections & Investigations").replace("Division of Southwest Imports Compliance Branch", "Southwest Imports"),
-    numeric: [],
-    dates: ["posted_date", "letter_issue_date", "response_deadline_est"],
-    wrap: ["subject_category", "company_name", "recipient_title"],
-    link: ["letter_url"],
+    dateCol: "posted_date",
     defaultSort: ["posted_date", -1],
-    legendRight: "15 sample columns, 15 subscriber columns",
-    schemaCount: "15 columns",
-    schema: [
-      ["posted_date", "Date FDA posted the letter", "open"],
-      ["letter_issue_date", "Date on the letter", "open"],
-      ["response_deadline_est", "Letter issue date + 15 US business days", "open"],
-      ["urgency_tier", "CRITICAL_ACTIVE, RECENT_30D, or DEADLINE_PASSED", "open"],
-      ["company_name", "Company named on the letter", "open"],
-      ["issuing_office", "FDA office that issued the letter", "open"],
-      ["subject_category", "FDA subject and violation tags", "open"],
-      ["recipient_name", "Named recipient, such as the CEO, President or Owner, when present", "open"],
-      ["recipient_title", "That person's title, when present", "open"],
-      ["company_email", "Company email published on the letter, when present", "mask"],
-      ["company_address", "Company mailing address from the recipient block", "mask"],
-      ["city", "City", "open"],
-      ["state_or_country", "US state, or region and country for foreign firms", "open"],
-      ["marcs_cms_number", "FDA MARCS-CMS / CMS case number", "open"],
-      ["letter_url", "Link to the official letter on fda.gov", "open"]
+    searchCols: ["company_name","marcs_cms_number","state_or_country","city","issuing_office","subject_category","recipient_name","recipient_title","urgency_tier","company_email"],
+    columns: [
+      ["posted_date","Posted", "dim"],
+      ["company_name","Company", "name"],
+      ["marcs_cms_number","CMS #", ""],
+      ["state_or_country","State", "wrap"],
+      ["issuing_office","Office", "wrap"],
+      ["response_deadline_est","Deadline", "dim"]
     ],
-    notes: `<p><b>Why timing matters.</b> FDA warning letters usually ask for a written response within 15 working days. The feed estimates that deadline as the letter issue date plus 15 US business days, skipping weekends and federal holidays, and flags letters whose estimated deadline is still open as CRITICAL_ACTIVE.</p>
-      <table>
-        <tr><td>Drop #1 (Dec 27, 2026): letters posted Nov 17 to Dec 22, 2026</td><td class="r">82</td></tr>
-        <tr><td>CRITICAL_ACTIVE: estimated deadline still open</td><td class="r">14</td></tr>
-        <tr><td>RECENT_30D: posted in the last 30 days, estimated deadline passed</td><td class="r">54</td></tr>
-        <tr><td>DEADLINE_PASSED: posted more than 30 days ago</td><td class="r">14</td></tr>
-      </table>
-      <table>
-        <tr><td>Named recipient</td><td class="r">42 of 82 (51.2%)</td></tr>
-        <tr><td>Recipient title given</td><td class="r">39 of 82 (47.6%)</td></tr>
-        <tr><td>Company email published on the letter</td><td class="r">17 of 82 (20.7%)</td></tr>
-        <tr><td>Company address published on the letter</td><td class="r">65 of 82 (79.3%)</td></tr>
-      </table>
-      <p style="margin-top:12px">Issuing offices: CDER 46, Center for Tobacco Products 14, Human Foods Program 9, Inspections and Investigations 7, CDRH 3, other 3. FDA redacts some contact details on published letters, and many online-seller and tobacco letters name no individual, so blanks are blanks in the source. In this sample, company_email keeps only its first letter and domain, and company_address is replaced with [MASKED - INCLUDED IN PAID FEED].</p>`,
-    ctaTitle: "Get the full, unmasked weekday files",
-    ctaText: "Each weekday drop lists the warning letters FDA posted in the rolling window, with company emails and street addresses unmasked wherever FDA published them.",
+    chips: [
+      ["all","All", () => true],
+      ["deadline","Active 15-Day Deadline", r => r.flag_active_deadline],
+      ["exec","Has Named Exec", r => r.flag_named_exec],
+      ["email","Has Email (Unlockable)", r => r.flag_has_email]
+    ],
+    kpis: rows => {
+      const states = new Set(rows.map(r => r.state_or_country).filter(Boolean)).size;
+      return [
+        [String(rows.length), "Searchable warning letters", false],
+        [String(rows.filter(r => r.flag_active_deadline).length), "Still inside the 15-day response window", true],
+        [String(rows.filter(r => r.flag_named_exec).length), "Letters naming a recipient", false],
+        [String(states), "States / countries covered", false]
+      ];
+    },
+    detailTitle: r => r.company_name,
+    detailSub: r => "CMS " + r.marcs_cms_number + "  ·  " + (r.state_or_country || "Location not stated"),
+    fields: [
+      ["Posted","posted_date"],
+      ["Issued","letter_issue_date"],
+      ["Response deadline","response_deadline_est"],
+      ["Urgency","urgency_tier"],
+      ["Issuing office","issuing_office"],
+      ["Subject","subject_category"],
+      ["Recipient","recipient_name"],
+      ["Recipient title","recipient_title"],
+      ["City","city"],
+      ["State / country","state_or_country"],
+      ["CMS number","marcs_cms_number"],
+      ["Company email","company_email", true],
+      ["Street address","company_address", true]
+    ],
+    source: r => [r.letter_url, "Open FDA warning letter"],
     store: "https://whop.com/desk-zero/fda-warning-letters-compliance-lead-feed/",
-    weekly: ["https://whop.com/checkout/plan_NaQMX3TgpnEff", "Weekly $29"],
-    monthly: ["https://whop.com/checkout/plan_U4aWuM517Vnkx", "Monthly $99"],
-    repo: "https://github.com/bsports123/fda-warning-letters-lead-feed"
+    price: "$29/week or $99/month",
+    ctaTitle: "Unlock full emails and street addresses",
+    ctaText: "The daily FDA Warning Letters drop includes the full company email and address wherever FDA published them. $29/week or $99/month.",
+    visible: "<p><b>Visible here:</b> company name, posted and issue dates, estimated 15-business-day response deadline, urgency tier, issuing office, subject category, recipient name and title where FDA named one, city, state or country, MARCS-CMS number and the fda.gov letter.</p><p><b>Masked:</b> street address is locked. A published email is shown only as the first character plus the domain, for example j***@domain.com. The subscriber CSV has the full email.</p>",
+    notes: "<p><b>Active 15-day deadline</b> is the CRITICAL_ACTIVE tier: the estimated response deadline is still ahead. FDA asks for a written response within 15 business days of the letter.</p><p><b>Has Named Exec</b> means the published letter names a recipient. <b>Has Email (Unlockable)</b> means FDA published a company email, shown here only in masked form.</p><p>This lookup includes all 82 letters posted from Nov 17 to Dec 22, 2026.</p>",
+    legend: "82-letter lookup · 25-row masked sample still downloadable"
   }
 };
 
-function parseCSV(text) {
-  const rows = []; let row = [], field = "", q = false;
-  for (let i = 0; i < text.length; i++) {
-    const c = text[i];
-    if (q) {
-      if (c === '"') { if (text[i+1] === '"') { field += '"'; i++; } else q = false; }
-      else field += c;
-    } else if (c === '"') q = true;
-    else if (c === ",") { row.push(field); field = ""; }
-    else if (c === "\n" || c === "\r") {
-      if (c === "\r" && text[i+1] === "\n") i++;
-      row.push(field); field = "";
-      if (row.length > 1 || row[0] !== "") rows.push(row);
-      row = [];
-    } else field += c;
-  }
-  if (field !== "" || row.length) { row.push(field); rows.push(row); }
-  const head = rows.shift();
-  return rows.map(r => { const o = {}; head.forEach((h, i) => o[h] = r[i] ?? ""); o.__cols = head; return o; }).map((o, idx) => { o.__i = idx; return o; });
-}
-
 const cache = {};
-let current = null, state = { q: "", st: "", cat: "", sort: null, dir: 1 };
+let current = "fmcsa";
+let state = { q: "", st: "", chip: "all", sort: "event_date", dir: -1, sel: 0 };
+let view = [];
 
-function esc(s) { return String(s).replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c])); }
-function maskHTML(v) { return esc(v).replace(/\*+/g, m => '<span class="star">' + m + '</span>'); }
-function fmtMoney(v) { const n = Number(v); return v !== "" && Number.isFinite(n) ? "$" + n.toLocaleString("en-US") : v; }
+function esc(s) {
+  return String(s == null ? "" : s).replace(/[&<>"']/g, c => ({ "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;" }[c]));
+}
+function fmtMoney(v) {
+  if (v === "" || v == null) return "—";
+  if (!/^\d+(\.\d+)?$/.test(String(v))) return String(v);
+  const n = Number(v);
+  if (n >= 1e6) return "$" + (n / 1e6).toFixed(n >= 1e7 ? 1 : 2).replace(/\.0+$/, "") + "M";
+  return "$" + n.toLocaleString("en-US");
+}
+function isLocked(v) {
+  return typeof v === "string" && v.indexOf("LOCKED") === 0;
+}
+function keyFromHash() {
+  if (location.hash === "#form-d") return "formd";
+  if (location.hash === "#fda-warning-letters") return "fda";
+  return "fmcsa";
+}
 
 async function loadFeed(key) {
-  if (!cache[key]) {
-    const res = await fetch(FEEDS[key].file, { cache: "no-cache" });
-    if (!res.ok) throw new Error("Could not load " + FEEDS[key].file);
-    cache[key] = parseCSV(await res.text());
+  if (cache[key]) return cache[key];
+  const res = await fetch(FEEDS[key].data);
+  if (!res.ok) throw new Error("Could not load " + FEEDS[key].data);
+  const json = await res.json();
+  cache[key] = json;
+  return json;
+}
+
+function filtered(feed, rows) {
+  const q = state.q.trim().toLowerCase();
+  const chip = feed.chips.find(c => c[0] === state.chip) || feed.chips[0];
+  let out = rows.filter(r => chip[2](r));
+  if (state.st) out = out.filter(r => (r[feed.stateCol] || "") === state.st);
+  if (q) {
+    out = out.filter(r => feed.searchCols.some(c => String(r[c] == null ? "" : r[c]).toLowerCase().includes(q)));
   }
-  return cache[key];
+  const col = state.sort;
+  const dir = state.dir;
+  out = out.slice().sort((a, b) => {
+    let av = a[col], bv = b[col];
+    const an = Number(av), bn = Number(bv);
+    const numeric = av !== "" && bv !== "" && !isNaN(an) && !isNaN(bn) && /^\d/.test(String(av)) && /^\d/.test(String(bv));
+    if (numeric) return (an - bn) * dir;
+    av = String(av == null ? "" : av).toLowerCase();
+    bv = String(bv == null ? "" : bv).toLowerCase();
+    if (av < bv) return -1 * dir;
+    if (av > bv) return 1 * dir;
+    return 0;
+  });
+  return out;
 }
 
-function fillSelect(sel, values, allLabel) {
-  sel.innerHTML = '<option value="">' + esc(allLabel) + "</option>" + values.map(v => '<option value="' + esc(v[0]) + '">' + esc(v[1]) + " (" + v[2] + ")</option>").join("");
+function cell(feed, r, col, cls) {
+  let v = r[col];
+  if (v === "" || v == null) return '<td class="' + cls + '"><span style="color:#4B5563">—</span></td>';
+  if ((feed.moneyCols || []).includes(col)) v = fmtMoney(v);
+  if (col === "urgency_tier") {
+    const label = v === "CRITICAL_ACTIVE" ? "Active deadline" : v === "DEADLINE_PASSED" ? "Deadline passed" : "Recent";
+    const klass = v === "CRITICAL_ACTIVE" ? "hot" : v === "RECENT_30D" ? "ok" : "";
+    return '<td class="' + cls + '"><span class="tag ' + klass + '">' + esc(label) + "</span></td>";
+  }
+  if (col === "reinstated_since_event") v = v === "True" ? "Yes" : "No";
+  return '<td class="' + cls + '">' + esc(v) + "</td>";
 }
 
-async function show(key, push) {
-  const f = FEEDS[key];
-  current = key;
-  document.querySelectorAll(".tab").forEach(t => t.setAttribute("aria-selected", t.dataset.feed === key ? "true" : "false"));
-  if (push) history.replaceState(null, "", key === "formd" ? "#form-d" : key === "fda" ? "#fda-warning-letters" : "#fmcsa");
-  document.title = (key === "formd" ? "SEC Form D Capital-Raise Sample" : key === "fda" ? "FDA Warning Letters Sample" : "FMCSA Insurance-Lapse Sample") + " | Desk Zero Data";
-  document.getElementById("feedTitle").textContent = f.title;
-  document.getElementById("feedDesc").textContent = f.desc;
-  document.getElementById("feedSrc").innerHTML = f.src;
-  document.getElementById("stats").innerHTML = f.stats.map(s => '<div class="stat"><div class="v' + (s[2] ? " g" : "") + '">' + esc(s[0]) + '</div><div class="l">' + esc(s[1]) + "</div></div>").join("");
-  document.getElementById("fCatLabel").textContent = f.catLabel;
-  document.getElementById("legendRight").textContent = f.legendRight;
-  document.getElementById("schemaCount").textContent = f.schemaCount;
-  document.getElementById("schema").innerHTML = f.schema.map((c, i) => {
-    const label = c[2] === "mask" ? "Masked in sample" : c[2] === "sub" ? "Subscriber files only" : "Shown in sample";
-    return '<tr><td class="i">' + (i + 1) + '</td><td class="c">' + esc(c[0]) + '</td><td class="m">' + esc(c[1]) + '</td><td class="s ' + c[2] + '">' + label + "</td></tr>";
+function renderDrawer(feed, row) {
+  const el = document.getElementById("drawer");
+  if (!row) {
+    el.innerHTML = '<div class="dh"><span class="k">Record</span></div><p class="notes">Select a row to see the record and the unlock link.</p>';
+    return;
+  }
+  const fields = feed.fields.map(([label, key, locked, kind]) => {
+    let v = row[key];
+    if (kind === "money") v = fmtMoney(v);
+    if (key === "reinstated_since_event") v = v === "True" ? "Yes" : "No";
+    const empty = v === "" || v == null;
+    const lockCls = locked && !empty ? " locked" : "";
+    const shown = empty ? "—" : v;
+    return "<dt>" + esc(label) + "</dt><dd class=\"" + lockCls.trim() + "\">" + esc(shown) + "</dd>";
   }).join("");
-  document.getElementById("notes").innerHTML = f.notes;
-  document.getElementById("ctaTitle").textContent = f.ctaTitle;
-  document.getElementById("ctaText").textContent = f.ctaText;
-  document.getElementById("ctaActs").innerHTML =
-    '<a class="primary" href="' + f.store + '">View on Whop</a>' +
-    '<a class="secondary" href="' + f.weekly[0] + '">' + f.weekly[1] + "</a>" +
-    '<a class="secondary" href="' + f.monthly[0] + '">' + f.monthly[1] + "</a>" +
-    '<a class="secondary" href="' + f.repo + '">Sample on GitHub</a>';
-  const dl = document.getElementById("dl"); dl.href = f.file; dl.setAttribute("download", f.file);
-
-  let rows;
-  try { rows = await loadFeed(key); }
-  catch (e) { const em = document.getElementById("empty"); em.hidden = false; em.textContent = "The sample file could not be loaded. It is also available in the GitHub repo linked below."; return; }
-  if (current !== key) return;
-
-  const count = col => { const m = new Map(); rows.forEach(r => { const v = r[col]; if (v !== "") m.set(v, (m.get(v) || 0) + 1); }); return [...m.entries()].sort((a, b) => a[0].localeCompare(b[0])); };
-  const stCol = f.stateCol || "state";
-  const stLabel = document.querySelector('label[for="fState"]'); if (stLabel) stLabel.textContent = f.stateLabel || "State";
-  fillSelect(document.getElementById("fState"), count(stCol).map(([v, n]) => [v, v, n]), f.stateCol ? "All" : "All states");
-  fillSelect(document.getElementById("fCat"), count(f.catCol).map(([v, n]) => [v, f.catShort(v), n]), "All");
-  state = { q: "", st: "", cat: "", sort: f.defaultSort[0], dir: f.defaultSort[1] };
-  document.getElementById("q").value = "";
-  render();
+  const src = feed.source(row);
+  const srcOk = src[0] && /^https:\/\/(www\.)?(fda\.gov|sec\.gov|safer\.fmcsa\.dot\.gov)\//.test(src[0]);
+  el.innerHTML =
+    '<div class="dh"><span class="k">Record detail</span><span class="k">' + esc(feed.price) + "</span></div>" +
+    "<h3>" + esc(feed.detailTitle(row)) + "</h3>" +
+    '<div class="sub">' + esc(feed.detailSub(row)) + "</div>" +
+    '<div class="unlock"><p>Contact fields marked LOCKED are in the daily subscriber CSV.</p><div class="acts">' +
+    '<a class="primary" href="' + esc(feed.store) + '" target="_blank" rel="noopener">Unlock full CSV on Whop</a>' +
+    (srcOk ? '<a class="secondary" href="' + esc(src[0]) + '" target="_blank" rel="noopener">' + esc(src[1]) + "</a>" : "") +
+    "</div></div>" +
+    '<dl class="kv">' + fields + "</dl>";
 }
 
 function render() {
-  const f = FEEDS[current];
-  const rows = cache[current] || [];
-  const cols = rows.length ? rows[0].__cols : [];
-  const maskedCols = new Set(cols.filter(c => rows.some(r => r[c].includes("*") || r[c].includes("[MASKED"))));
-  const q = state.q.trim().toLowerCase();
-  let view = rows.filter(r =>
-    (!state.st || r[f.stateCol || "state"] === state.st) &&
-    (!state.cat || r[f.catCol] === state.cat) &&
-    (!q || cols.some(c => r[c].toLowerCase().includes(q)))
-  );
-  const s = state.sort;
-  if (s) {
-    const isNum = (f.numeric || []).includes(s);
-    view = view.slice().sort((a, b) => {
-      const x = a[s], y = b[s];
-      if (x === "" && y !== "") return 1;
-      if (y === "" && x !== "") return -1;
-      let c;
-      if (isNum) c = (parseFloat(x) || 0) - (parseFloat(y) || 0);
-      else c = x.localeCompare(y, "en", { numeric: true, sensitivity: "base" });
-      return c !== 0 ? c * state.dir : a.__i - b.__i;
-    });
-  }
-  document.querySelector("#tbl thead").innerHTML = "<tr>" + cols.map(c => {
-    const num = (f.numeric || []).includes(c);
-    const arrow = s === c ? (state.dir === 1 ? "&#9650;" : "&#9660;") : "";
-    return '<th data-col="' + esc(c) + '" class="' + (num ? "num " : "") + (maskedCols.has(c) ? "masked" : "") + '" title="Sort by ' + esc(c) + '">' + esc(c) + '<span class="ar">' + arrow + "</span></th>";
+  const feed = FEEDS[current];
+  const pack = cache[current];
+  if (!pack) return;
+  const rows = pack.rows;
+  view = filtered(feed, rows);
+  if (state.sel >= view.length) state.sel = 0;
+
+  document.getElementById("stats").innerHTML = feed.kpis(rows).map(([v, l, g]) =>
+    '<div class="stat"><div class="v' + (g ? " g" : "") + '">' + esc(v) + '</div><div class="l">' + esc(l) + "</div></div>"
+  ).join("");
+
+  const counts = {};
+  feed.chips.forEach(c => { counts[c[0]] = rows.filter(c[2]).length; });
+  document.getElementById("chips").innerHTML = feed.chips.map(c =>
+    '<button type="button" class="chip" data-chip="' + c[0] + '" aria-pressed="' + (state.chip === c[0] ? "true" : "false") + '">' +
+    esc(c[1]) + '<span class="c">' + counts[c[0]] + "</span></button>"
+  ).join("");
+
+  const thead = document.querySelector("#tbl thead");
+  thead.innerHTML = "<tr>" + feed.columns.map(([c, label, cls]) => {
+    const arrow = state.sort === c ? (state.dir === 1 ? "↑" : "↓") : "";
+    return '<th data-col="' + c + '" class="' + (cls === "num" ? "num" : "") + '"><span class="ar">' + arrow + "</span>" + esc(label) + "</th>";
   }).join("") + "</tr>";
-  const money = new Set(f.money || []);
-  document.querySelector("#tbl tbody").innerHTML = view.map(r => "<tr>" + cols.map(c => {
-    const v = r[c];
-    const num = (f.numeric || []).includes(c);
-    const cls = [num ? "num" : "", maskedCols.has(c) ? "mask" : "", (f.wrap || []).includes(c) ? "wrap" : "", (f.dates || []).includes(c) ? "dim" : ""].filter(Boolean).join(" ");
-    const txt = v === "" ? '<span style="color:#4B5563">&mdash;</span>' : money.has(c) ? esc(fmtMoney(v)) : (f.link || []).includes(c) && /^https:\/\/www\.fda\.gov\//.test(v) ? '<a href="' + esc(v) + '" target="_blank" rel="noopener">fda.gov letter</a>' : maskHTML(v);
-    return '<td class="' + cls + '">' + txt + "</td>";
-  }).join("") + "</tr>").join("");
+
+  const tb = document.querySelector("#tbl tbody");
+  tb.innerHTML = view.map((r, i) =>
+    '<tr data-i="' + i + '"' + (i === state.sel ? ' class="sel"' : "") + ">" +
+    feed.columns.map(([c, , cls]) => cell(feed, r, c, cls || "")).join("") +
+    "</tr>"
+  ).join("");
   document.getElementById("empty").hidden = view.length !== 0;
-  document.getElementById("count").textContent = view.length + " of " + rows.length + " sample rows";
+  document.getElementById("count").textContent = view.length + " of " + rows.length + " records";
+  renderDrawer(feed, view[state.sel]);
+}
+
+function fillStates(feed, rows) {
+  const sel = document.getElementById("fState");
+  const states = Array.from(new Set(rows.map(r => r[feed.stateCol]).filter(Boolean))).sort();
+  sel.innerHTML = '<option value="">All</option>' + states.map(s => '<option value="' + esc(s) + '">' + esc(s) + "</option>").join("");
+  sel.value = state.st;
+}
+
+async function show(key, pushHash) {
+  current = key;
+  const feed = FEEDS[key];
+  document.querySelectorAll(".tab").forEach(t => t.setAttribute("aria-selected", t.dataset.feed === key ? "true" : "false"));
+  document.getElementById("feedTitle").textContent = feed.title;
+  document.getElementById("feedDesc").textContent = feed.desc;
+  document.getElementById("feedSrc").innerHTML = feed.src;
+  document.getElementById("visibleNotes").innerHTML = feed.visible;
+  document.getElementById("notes").innerHTML = feed.notes;
+  document.getElementById("legendRight").textContent = feed.legend;
+  document.getElementById("dl").href = feed.sample;
+  document.getElementById("ctaTitle").textContent = feed.ctaTitle;
+  document.getElementById("ctaText").textContent = feed.ctaText;
+  document.getElementById("ctaActs").innerHTML =
+    '<a class="primary" href="' + feed.store + '" target="_blank" rel="noopener">Open on Whop · ' + esc(feed.price) + "</a>" +
+    '<a class="secondary" href="' + feed.sample + '" download>Download 25-row sample</a>';
+  if (pushHash && location.hash !== feed.hash) history.replaceState(null, "", feed.hash);
+  state = { q: "", st: "", chip: "all", sort: feed.defaultSort[0], dir: feed.defaultSort[1], sel: 0 };
+  document.getElementById("q").value = "";
+  try {
+    const pack = await loadFeed(key);
+    if (current !== key) return;
+    fillStates(feed, pack.rows);
+    const updated = pack.meta && pack.meta.updated ? pack.meta.updated : "";
+    if (updated) document.getElementById("feedSrc").innerHTML = feed.src + "<br>Updated " + esc(updated);
+    render();
+  } catch (err) {
+    document.getElementById("empty").hidden = false;
+    document.getElementById("empty").textContent = "Lookup data failed to load.";
+  }
 }
 
 document.querySelectorAll(".tab").forEach(t => t.addEventListener("click", () => show(t.dataset.feed, true)));
-document.getElementById("q").addEventListener("input", e => { state.q = e.target.value; render(); });
-document.getElementById("fState").addEventListener("change", e => { state.st = e.target.value; render(); });
-document.getElementById("fCat").addEventListener("change", e => { state.cat = e.target.value; render(); });
+document.getElementById("q").addEventListener("input", e => { state.q = e.target.value; state.sel = 0; render(); });
+document.getElementById("fState").addEventListener("change", e => { state.st = e.target.value; state.sel = 0; render(); });
+document.getElementById("chips").addEventListener("click", e => {
+  const b = e.target.closest("[data-chip]");
+  if (!b) return;
+  state.chip = b.dataset.chip;
+  state.sel = 0;
+  render();
+});
 document.getElementById("reset").addEventListener("click", () => {
   const f = FEEDS[current];
-  state = { q: "", st: "", cat: "", sort: f.defaultSort[0], dir: f.defaultSort[1] };
-  document.getElementById("q").value = ""; document.getElementById("fState").value = ""; document.getElementById("fCat").value = "";
+  state = { q: "", st: "", chip: "all", sort: f.defaultSort[0], dir: f.defaultSort[1], sel: 0 };
+  document.getElementById("q").value = "";
+  document.getElementById("fState").value = "";
   render();
 });
 document.querySelector("#tbl thead").addEventListener("click", e => {
-  const th = e.target.closest("th"); if (!th) return;
+  const th = e.target.closest("th");
+  if (!th) return;
   const c = th.dataset.col;
-  if (state.sort === c) state.dir = -state.dir; else { state.sort = c; state.dir = 1; }
+  if (state.sort === c) state.dir = -state.dir;
+  else { state.sort = c; state.dir = 1; }
   render();
 });
-function keyFromHash() {
-  return location.hash === "#form-d" ? "formd" : location.hash === "#fda-warning-letters" ? "fda" : "fmcsa";
-}
+document.querySelector("#tbl tbody").addEventListener("click", e => {
+  const tr = e.target.closest("tr");
+  if (!tr) return;
+  state.sel = Number(tr.dataset.i);
+  render();
+});
 window.addEventListener("hashchange", () => {
   const k = keyFromHash();
   if (k !== current) show(k, false);
