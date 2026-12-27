@@ -20,6 +20,7 @@ The original 25-row sample CSV URLs are unchanged.
 | `data/fmcsa_lookup.json` | 250 masked FMCSA insurance-lapse carriers |
 | `data/form_d_lookup.json` | 250 masked SEC Form D operating-company raises |
 | `data/fda_warning_letters_lookup.json` | 82 masked FDA warning letters |
+| `sync_from_feeds.py` | Refreshes the three masked lookup JSON files from the latest feed outputs, applies contact masking, and runs the masking audit. `--dry-run` and `--audit-only` write nothing. Exits 0 only when clean. |
 | `fmcsa_sample_25_anonymized.csv` | 25-row anonymized FMCSA sample |
 | `form_d_sample_25_anonymized.csv` | 25-row anonymized SEC Form D sample |
 | `fda_warning_letters_sample_25_masked.csv` | 25-row masked FDA warning letters sample |
