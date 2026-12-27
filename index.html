@@ -1,0 +1,217 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Desk Zero Data | FMCSA Insurance-Lapse and SEC Form D Sample Explorer</title>
+<meta name="description" content="Interactive 25-row anonymized samples of the Desk Zero daily CSV feeds: FMCSA motor carriers suspended after an insurance cancellation, and operating companies that filed a new SEC Form D. Search, filter and sort every column.">
+<meta property="og:title" content="Desk Zero Data: public-record sample explorer">
+<meta property="og:description" content="Searchable samples of two daily public-record CSV feeds: FMCSA insurance lapses and SEC Form D operating-company raises.">
+<meta property="og:type" content="website">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' fill='%230B0F14'/%3E%3Ctext x='16' y='21.5' font-family='monospace' font-size='13' font-weight='600' fill='%23E6EDF3' text-anchor='middle'%3EDZ%3C/text%3E%3C/svg%3E">
+<style>
+@font-face{font-family:"Plex Sans";src:url("fonts/plex-sans.woff") format("woff");font-weight:100 900;font-display:swap}
+@font-face{font-family:"Plex Mono";src:url("fonts/plex-mono-400.woff") format("woff");font-weight:400;font-display:swap}
+@font-face{font-family:"Plex Mono";src:url("fonts/plex-mono-500.woff") format("woff");font-weight:500;font-display:swap}
+:root{
+  --bg:#0B0F14; --panel:#0E131A; --line:#1F2937; --line2:#161D27; --line3:#30363D;
+  --text:#E6EDF3; --muted:#9BA7B4; --dim:#8B949E; --faint:#6E7A87;
+  --green:#10B981; --amber:#D9A441; --mask:#7D8896;
+  --sans:"Plex Sans",-apple-system,"Segoe UI",Helvetica,Arial,sans-serif;
+  --mono:"Plex Mono",ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;
+}
+*{box-sizing:border-box}
+html,body{margin:0;background:var(--bg);color:var(--text);font-family:var(--sans);font-size:15px;line-height:1.5;-webkit-font-smoothing:antialiased}
+a{color:var(--text)}
+.wrap{max-width:1440px;margin:0 auto;padding:0 32px}
+header.top{border-bottom:1px solid var(--line)}
+.top .wrap{display:flex;align-items:center;justify-content:space-between;height:68px;gap:20px}
+.brand{display:flex;align-items:center;gap:14px;text-decoration:none}
+.brand .dz{font-family:var(--mono);font-weight:500;font-size:18px;border:1px solid var(--line3);padding:4px 8px 3px;line-height:1;letter-spacing:-.02em}
+.brand .nm{font-weight:600;font-size:15px;letter-spacing:.28em}
+.topnav{display:flex;gap:26px;font-family:var(--mono);font-size:12.5px;letter-spacing:.1em;color:var(--dim);text-transform:uppercase}
+.topnav a{color:var(--dim);text-decoration:none}
+.topnav a:hover{color:var(--text)}
+.topnav .asof{color:var(--green)}
+.hero{padding:44px 0 30px;border-bottom:1px solid var(--line)}
+.kicker{font-family:var(--mono);font-size:12.5px;letter-spacing:.16em;color:var(--dim);text-transform:uppercase}
+h1{font-size:38px;line-height:1.12;font-weight:600;letter-spacing:-.014em;margin:14px 0 12px;max-width:900px}
+.lede{color:var(--muted);font-size:17px;max-width:820px;margin:0}
+.tabs{display:flex;gap:0;border-bottom:1px solid var(--line)}
+.tab{appearance:none;background:none;border:0;border-bottom:2px solid transparent;color:var(--dim);font-family:var(--mono);font-size:13.5px;letter-spacing:.08em;text-transform:uppercase;padding:18px 22px 15px;cursor:pointer;margin-bottom:-1px}
+.tab:first-child{padding-left:0}
+.tab:hover{color:var(--text)}
+.tab[aria-selected="true"]{color:var(--text);border-bottom-color:var(--green)}
+.tab .n{color:var(--faint);margin-right:8px}
+.feedhead{display:grid;grid-template-columns:1fr auto;gap:28px;align-items:end;padding:32px 0 22px}
+.feedhead h2{font-size:26px;font-weight:600;letter-spacing:-.01em;margin:0 0 8px}
+.feedhead p{margin:0;color:var(--muted);max-width:760px}
+.src{font-family:var(--mono);font-size:12px;letter-spacing:.12em;color:var(--faint);text-transform:uppercase;text-align:right;white-space:nowrap}
+.stats{display:grid;grid-template-columns:repeat(4,1fr);border:1px solid var(--line)}
+.stat{padding:18px 22px 16px;border-right:1px solid var(--line)}
+.stat:last-child{border-right:0}
+.stat .v{font-family:var(--mono);font-weight:500;font-size:38px;line-height:1;letter-spacing:-.02em}
+.stat .v.g{color:var(--green)}
+.stat .l{font-family:var(--mono);font-size:11.5px;letter-spacing:.06em;color:var(--dim);margin-top:10px;text-transform:uppercase}
+.toolbar{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin:28px 0 0;padding:12px;border:1px solid var(--line);border-bottom:0;background:var(--panel)}
+.toolbar label{font-family:var(--mono);font-size:11.5px;letter-spacing:.1em;color:var(--dim);text-transform:uppercase}
+input[type=search],select{background:var(--bg);color:var(--text);border:1px solid var(--line3);font-family:var(--mono);font-size:13px;padding:8px 10px;border-radius:0;outline:none}
+input[type=search]{min-width:280px;flex:1 1 280px}
+input[type=search]:focus,select:focus{border-color:var(--green)}
+select{min-width:150px}
+.btn{appearance:none;background:none;border:1px solid var(--line3);color:var(--muted);font-family:var(--mono);font-size:12.5px;padding:8px 12px;cursor:pointer;text-decoration:none;display:inline-block;line-height:1.3}
+.btn:hover{color:var(--text);border-color:var(--dim)}
+.count{margin-left:auto;font-family:var(--mono);font-size:12.5px;color:var(--dim);white-space:nowrap}
+.tablebox{border:1px solid var(--line);overflow:auto;max-height:640px;position:relative}
+table.data{border-collapse:separate;border-spacing:0;font-family:var(--mono);font-size:13px;width:max-content}
+table.data th{position:sticky;top:0;background:#0E131A;z-index:2;font-weight:500;font-size:11px;letter-spacing:.1em;color:var(--dim);text-align:left;padding:11px 12px;border-bottom:1px solid var(--line);text-transform:uppercase;white-space:nowrap;cursor:pointer;user-select:none}
+table.data th:hover{color:var(--text)}
+table.data th .ar{display:inline-block;width:12px;color:var(--green)}
+table.data th.masked{color:#A08A55}
+table.data td{padding:10px 12px;border-bottom:1px solid var(--line2);white-space:nowrap;color:var(--text);vertical-align:top}
+table.data td.num{text-align:right;font-variant-numeric:tabular-nums}
+table.data th.num{text-align:right}
+table.data td.dim{color:var(--muted)}
+table.data td.mask{color:var(--mask)}
+table.data td.mask .star{color:#A08A55}
+table.data tr:hover td{background:#10161E}
+table.data td.wrap{white-space:normal;min-width:260px;max-width:420px}
+.empty{padding:28px;color:var(--dim);font-family:var(--mono);font-size:13px}
+.legend{display:flex;flex-wrap:wrap;gap:22px;justify-content:space-between;padding:10px 12px;border:1px solid var(--line);border-top:0;font-family:var(--mono);font-size:11.5px;letter-spacing:.08em;color:var(--faint);text-transform:uppercase}
+.legend .k{color:#A08A55}
+.cols{display:grid;grid-template-columns:1.1fr .9fr;gap:28px;margin-top:40px;align-items:start}
+.panel{border:1px solid var(--line)}
+.panel h3{margin:0;padding:12px 18px;border-bottom:1px solid var(--line);background:var(--panel);font-family:var(--mono);font-weight:500;font-size:12px;letter-spacing:.12em;color:var(--dim);text-transform:uppercase;display:flex;justify-content:space-between}
+.panel h3 span.r{color:var(--faint)}
+.schema{width:100%;border-collapse:collapse;font-size:13.5px}
+.schema td{padding:7px 18px;border-bottom:1px solid var(--line2);vertical-align:top}
+.schema tr:last-child td{border-bottom:0}
+.schema td.c{font-family:var(--mono);color:var(--text);white-space:nowrap;width:1%}
+.schema td.i{font-family:var(--mono);color:var(--faint);width:1%;text-align:right;padding-right:6px}
+.schema td.m{color:var(--muted)}
+.schema td.s{font-family:var(--mono);font-size:11px;letter-spacing:.06em;text-align:right;white-space:nowrap;text-transform:uppercase}
+.schema td.s.mask{color:#A08A55}
+.schema td.s.open{color:var(--green)}
+.schema td.s.sub{color:var(--dim)}
+.notes{padding:16px 18px;color:var(--muted);font-size:14.5px}
+.notes p{margin:0 0 12px}
+.notes p:last-child{margin:0}
+.notes b{color:var(--text);font-weight:600}
+.notes table{width:100%;border-collapse:collapse;margin-top:6px;font-size:13.5px}
+.notes td{padding:6px 0;border-bottom:1px solid var(--line2);color:var(--muted)}
+.notes td.r{text-align:right;font-family:var(--mono);color:var(--text);white-space:nowrap;padding-left:14px}
+.notes tr.total td{color:var(--text);border-bottom:0;border-top:1px solid var(--line3);font-weight:600}
+.cta{margin:40px 0 0;border:1px solid var(--line3);display:grid;grid-template-columns:1fr auto;gap:24px;align-items:center;padding:24px 26px;background:var(--panel)}
+.cta h3{margin:0 0 6px;font-size:20px;font-weight:600}
+.cta p{margin:0;color:var(--muted)}
+.cta .acts{display:flex;gap:10px;flex-wrap:wrap;justify-content:flex-end}
+.cta a.primary{background:var(--text);color:#0B0F14;border:1px solid var(--text);font-family:var(--mono);font-size:13px;padding:11px 16px;text-decoration:none;font-weight:500}
+.cta a.primary:hover{background:#fff}
+.cta a.secondary{border:1px solid var(--line3);color:var(--text);font-family:var(--mono);font-size:13px;padding:11px 16px;text-decoration:none}
+.cta a.secondary:hover{border-color:var(--dim)}
+footer{margin-top:56px;border-top:1px solid var(--line);padding:26px 0 40px;color:var(--faint);font-size:13px}
+footer .wrap{display:grid;grid-template-columns:1fr auto;gap:20px}
+footer a{color:var(--muted)}
+footer .links{display:flex;gap:18px;flex-wrap:wrap;font-family:var(--mono);font-size:12px;letter-spacing:.06em;text-transform:uppercase;align-items:flex-start}
+@media (max-width:900px){
+  .wrap{padding:0 16px}
+  h1{font-size:28px}
+  .stats{grid-template-columns:repeat(2,1fr)}
+  .stat:nth-child(2){border-right:0}
+  .stat:nth-child(-n+2){border-bottom:1px solid var(--line)}
+  .cols,.feedhead,.cta,footer .wrap{grid-template-columns:1fr}
+  .src{text-align:left}
+  .cta .acts{justify-content:flex-start}
+  .topnav .hide-sm{display:none}
+  .count{margin-left:0}
+}
+</style>
+</head>
+<body>
+<header class="top">
+  <div class="wrap">
+    <a class="brand" href="./"><span class="dz">DZ</span><span class="nm">DESK ZERO</span></a>
+    <nav class="topnav">
+      <a class="hide-sm" href="https://whop.com/desk-zero/">Whop store</a>
+      <a class="hide-sm" href="https://github.com/bsports123/fmcsa-trucking-insurance-lapse-feed">GitHub</a>
+      <span><span class="asof">&#9632;</span>&nbsp; As of 2026-12-26</span>
+    </nav>
+  </div>
+</header>
+
+<main class="wrap">
+  <section class="hero">
+    <div class="kicker">Public record feeds &middot; Daily CSV</div>
+    <h1>Two daily filing feeds, with the noise taken out.</h1>
+    <p class="lede">Desk Zero filters public FMCSA and SEC records into daily CSV files for people who sell to the companies in them. Below are the real 25-row public samples, with identifying fields masked. Search, filter and sort them, and see exactly which columns arrive unmasked in the subscriber files.</p>
+  </section>
+
+  <div class="tabs" role="tablist" aria-label="Feeds">
+    <button class="tab" role="tab" id="tab-fmcsa" aria-controls="feed" aria-selected="true" data-feed="fmcsa"><span class="n">01</span>FMCSA insurance lapses</button>
+    <button class="tab" role="tab" id="tab-formd" aria-controls="feed" aria-selected="false" data-feed="formd"><span class="n">02</span>SEC Form D raises</button>
+  </div>
+
+  <section id="feed" role="tabpanel">
+    <div class="feedhead">
+      <div>
+        <h2 id="feedTitle"></h2>
+        <p id="feedDesc"></p>
+      </div>
+      <div class="src" id="feedSrc"></div>
+    </div>
+
+    <div class="stats" id="stats"></div>
+
+    <div class="toolbar">
+      <input type="search" id="q" placeholder="Search all columns" aria-label="Search all columns" autocomplete="off">
+      <label for="fState">State</label>
+      <select id="fState" aria-label="Filter by state"></select>
+      <label for="fCat" id="fCatLabel">Status</label>
+      <select id="fCat" aria-label="Filter"></select>
+      <button class="btn" id="reset" type="button">Reset</button>
+      <a class="btn" id="dl" href="#" download>Download sample CSV</a>
+      <span class="count" id="count"></span>
+    </div>
+    <div class="tablebox">
+      <table class="data" id="tbl"><thead></thead><tbody></tbody></table>
+      <div class="empty" id="empty" hidden>No rows match these filters.</div>
+    </div>
+    <div class="legend">
+      <span><span class="k">*</span> Masked in the public sample. Column headers in amber are masked.</span>
+      <span id="legendRight"></span>
+    </div>
+
+    <div class="cols">
+      <div class="panel">
+        <h3><span>Subscriber schema</span><span class="r" id="schemaCount"></span></h3>
+        <table class="schema"><tbody id="schema"></tbody></table>
+      </div>
+      <div class="panel">
+        <h3><span>How the list is filtered</span></h3>
+        <div class="notes" id="notes"></div>
+      </div>
+    </div>
+
+    <div class="cta">
+      <div>
+        <h3 id="ctaTitle"></h3>
+        <p id="ctaText"></p>
+      </div>
+      <div class="acts" id="ctaActs"></div>
+    </div>
+  </section>
+</main>
+
+<footer>
+  <div class="wrap">
+    <div>Data comes from public FMCSA and SEC EDGAR records and can lag or contain errors. Confirm each record at the source before contacting anyone, and follow the telemarketing, email and solicitation rules that apply to you. Questions: <a href="mailto:bsports455@mail.grokbot.com">bsports455@mail.grokbot.com</a></div>
+    <div class="links">
+      <a href="https://whop.com/desk-zero/">Desk Zero on Whop</a>
+      <a href="https://github.com/bsports123/fmcsa-trucking-insurance-lapse-feed">FMCSA sample repo</a>
+      <a href="https://github.com/bsports123/sec-form-d-capital-raise-feed">Form D sample repo</a>
+    </div>
+  </div>
+</footer>
+<script src="app.js"></script>
+</body>
+</html>
