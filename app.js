@@ -141,6 +141,67 @@ const FEEDS = {
     weekly: ["https://whop.com/checkout/plan_8At5j5VFkQ8FU", "Weekly $39"],
     monthly: ["https://whop.com/checkout/plan_6MgigUlxMjYmd", "Monthly $99"],
     repo: "https://github.com/bsports123/sec-form-d-capital-raise-feed"
+  },
+  fda: {
+    file: "fda_warning_letters_sample_25_masked.csv",
+    title: "FDA Warning Letters Compliance Lead Feed",
+    desc: "Companies that received an FDA warning letter, with the estimated 15-business-day response deadline, urgency tier, issuing office, violation category, and the recipient, email and address published on the letter. Built for FDA compliance consultants, regulatory attorneys, cGMP and QMS vendors, pharma, device and supplement quality firms, and food-safety firms.",
+    src: "Source: FDA warning letters (fda.gov)<br>Cadence: weekday CSV",
+    stats: [
+      ["82", "Warning letters posted Nov 17 to Dec 22, 2026", false],
+      ["14", "CRITICAL_ACTIVE: estimated response deadline still open", false],
+      ["51%", "Rows naming the recipient (42 of 82)", true],
+      ["79%", "Rows with the company address (65 of 82)", true]
+    ],
+    stateCol: "state_or_country",
+    stateLabel: "State / country",
+    catLabel: "Issuing office",
+    catCol: "issuing_office",
+    catShort: v => v.replace("Center for Drug Evaluation and Research (CDER)", "CDER").replace("Center for Devices and Radiological Health", "CDRH").replace("Center for Biologics Evaluation and Research (CBER)", "CBER").replace("Center for Veterinary Medicine", "CVM").replace("Office of Inspections and Investigations", "Inspections & Investigations").replace("Division of Southwest Imports Compliance Branch", "Southwest Imports"),
+    numeric: [],
+    dates: ["posted_date", "letter_issue_date", "response_deadline_est"],
+    wrap: ["subject_category", "company_name", "recipient_title"],
+    link: ["letter_url"],
+    defaultSort: ["posted_date", -1],
+    legendRight: "15 sample columns, 15 subscriber columns",
+    schemaCount: "15 columns",
+    schema: [
+      ["posted_date", "Date FDA posted the letter", "open"],
+      ["letter_issue_date", "Date on the letter", "open"],
+      ["response_deadline_est", "Letter issue date + 15 US business days", "open"],
+      ["urgency_tier", "CRITICAL_ACTIVE, RECENT_30D, or DEADLINE_PASSED", "open"],
+      ["company_name", "Company named on the letter", "open"],
+      ["issuing_office", "FDA office that issued the letter", "open"],
+      ["subject_category", "FDA subject and violation tags", "open"],
+      ["recipient_name", "Named recipient, such as the CEO, President or Owner, when present", "open"],
+      ["recipient_title", "That person's title, when present", "open"],
+      ["company_email", "Company email published on the letter, when present", "mask"],
+      ["company_address", "Company mailing address from the recipient block", "mask"],
+      ["city", "City", "open"],
+      ["state_or_country", "US state, or region and country for foreign firms", "open"],
+      ["marcs_cms_number", "FDA MARCS-CMS / CMS case number", "open"],
+      ["letter_url", "Link to the official letter on fda.gov", "open"]
+    ],
+    notes: `<p><b>Why timing matters.</b> FDA warning letters usually ask for a written response within 15 working days. The feed estimates that deadline as the letter issue date plus 15 US business days, skipping weekends and federal holidays, and flags letters whose estimated deadline is still open as CRITICAL_ACTIVE.</p>
+      <table>
+        <tr><td>Drop #1 (Dec 27, 2026): letters posted Nov 17 to Dec 22, 2026</td><td class="r">82</td></tr>
+        <tr><td>CRITICAL_ACTIVE: estimated deadline still open</td><td class="r">14</td></tr>
+        <tr><td>RECENT_30D: posted in the last 30 days, estimated deadline passed</td><td class="r">54</td></tr>
+        <tr><td>DEADLINE_PASSED: posted more than 30 days ago</td><td class="r">14</td></tr>
+      </table>
+      <table>
+        <tr><td>Named recipient</td><td class="r">42 of 82 (51.2%)</td></tr>
+        <tr><td>Recipient title given</td><td class="r">39 of 82 (47.6%)</td></tr>
+        <tr><td>Company email published on the letter</td><td class="r">17 of 82 (20.7%)</td></tr>
+        <tr><td>Company address published on the letter</td><td class="r">65 of 82 (79.3%)</td></tr>
+      </table>
+      <p style="margin-top:12px">Issuing offices: CDER 46, Center for Tobacco Products 14, Human Foods Program 9, Inspections and Investigations 7, CDRH 3, other 3. FDA redacts some contact details on published letters, and many online-seller and tobacco letters name no individual, so blanks are blanks in the source. In this sample, company_email keeps only its first letter and domain, and company_address is replaced with [MASKED - INCLUDED IN PAID FEED].</p>`,
+    ctaTitle: "Get the full, unmasked weekday files",
+    ctaText: "Each weekday drop lists the warning letters FDA posted in the rolling window, with company emails and street addresses unmasked wherever FDA published them.",
+    store: "https://whop.com/desk-zero/fda-warning-letters-compliance-lead-feed/",
+    weekly: ["https://whop.com/checkout/plan_NaQMX3TgpnEff", "Weekly $29"],
+    monthly: ["https://whop.com/checkout/plan_U4aWuM517Vnkx", "Monthly $99"],
+    repo: "https://github.com/bsports123/fda-warning-letters-lead-feed"
   }
 };
 
@@ -189,8 +250,8 @@ async function show(key, push) {
   const f = FEEDS[key];
   current = key;
   document.querySelectorAll(".tab").forEach(t => t.setAttribute("aria-selected", t.dataset.feed === key ? "true" : "false"));
-  if (push) history.replaceState(null, "", key === "formd" ? "#form-d" : "#fmcsa");
-  document.title = (key === "formd" ? "SEC Form D Capital-Raise Sample" : "FMCSA Insurance-Lapse Sample") + " | Desk Zero Data";
+  if (push) history.replaceState(null, "", key === "formd" ? "#form-d" : key === "fda" ? "#fda-warning-letters" : "#fmcsa");
+  document.title = (key === "formd" ? "SEC Form D Capital-Raise Sample" : key === "fda" ? "FDA Warning Letters Sample" : "FMCSA Insurance-Lapse Sample") + " | Desk Zero Data";
   document.getElementById("feedTitle").textContent = f.title;
   document.getElementById("feedDesc").textContent = f.desc;
   document.getElementById("feedSrc").innerHTML = f.src;
@@ -218,7 +279,9 @@ async function show(key, push) {
   if (current !== key) return;
 
   const count = col => { const m = new Map(); rows.forEach(r => { const v = r[col]; if (v !== "") m.set(v, (m.get(v) || 0) + 1); }); return [...m.entries()].sort((a, b) => a[0].localeCompare(b[0])); };
-  fillSelect(document.getElementById("fState"), count("state").map(([v, n]) => [v, v, n]), "All states");
+  const stCol = f.stateCol || "state";
+  const stLabel = document.querySelector('label[for="fState"]'); if (stLabel) stLabel.textContent = f.stateLabel || "State";
+  fillSelect(document.getElementById("fState"), count(stCol).map(([v, n]) => [v, v, n]), f.stateCol ? "All" : "All states");
   fillSelect(document.getElementById("fCat"), count(f.catCol).map(([v, n]) => [v, f.catShort(v), n]), "All");
   state = { q: "", st: "", cat: "", sort: f.defaultSort[0], dir: f.defaultSort[1] };
   document.getElementById("q").value = "";
@@ -229,10 +292,10 @@ function render() {
   const f = FEEDS[current];
   const rows = cache[current] || [];
   const cols = rows.length ? rows[0].__cols : [];
-  const maskedCols = new Set(cols.filter(c => rows.some(r => r[c].includes("*"))));
+  const maskedCols = new Set(cols.filter(c => rows.some(r => r[c].includes("*") || r[c].includes("[MASKED"))));
   const q = state.q.trim().toLowerCase();
   let view = rows.filter(r =>
-    (!state.st || r.state === state.st) &&
+    (!state.st || r[f.stateCol || "state"] === state.st) &&
     (!state.cat || r[f.catCol] === state.cat) &&
     (!q || cols.some(c => r[c].toLowerCase().includes(q)))
   );
@@ -259,7 +322,7 @@ function render() {
     const v = r[c];
     const num = (f.numeric || []).includes(c);
     const cls = [num ? "num" : "", maskedCols.has(c) ? "mask" : "", (f.wrap || []).includes(c) ? "wrap" : "", (f.dates || []).includes(c) ? "dim" : ""].filter(Boolean).join(" ");
-    const txt = v === "" ? '<span style="color:#4B5563">&mdash;</span>' : money.has(c) ? esc(fmtMoney(v)) : maskHTML(v);
+    const txt = v === "" ? '<span style="color:#4B5563">&mdash;</span>' : money.has(c) ? esc(fmtMoney(v)) : (f.link || []).includes(c) && /^https:\/\/www\.fda\.gov\//.test(v) ? '<a href="' + esc(v) + '" target="_blank" rel="noopener">fda.gov letter</a>' : maskHTML(v);
     return '<td class="' + cls + '">' + txt + "</td>";
   }).join("") + "</tr>").join("");
   document.getElementById("empty").hidden = view.length !== 0;
@@ -282,9 +345,12 @@ document.querySelector("#tbl thead").addEventListener("click", e => {
   if (state.sort === c) state.dir = -state.dir; else { state.sort = c; state.dir = 1; }
   render();
 });
+function keyFromHash() {
+  return location.hash === "#form-d" ? "formd" : location.hash === "#fda-warning-letters" ? "fda" : "fmcsa";
+}
 window.addEventListener("hashchange", () => {
-  const k = location.hash === "#form-d" ? "formd" : "fmcsa";
+  const k = keyFromHash();
   if (k !== current) show(k, false);
 });
 
-show(location.hash === "#form-d" ? "formd" : "fmcsa", false);
+show(keyFromHash(), false);
