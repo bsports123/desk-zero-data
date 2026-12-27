@@ -13,6 +13,8 @@ Base URL: https://bsports123.github.io/desk-zero-data/
 
 ## FMCSA Trucking Insurance-Lapse & Authority-Suspension Feed
 
+- [FMCSA insurance lapse leads page](https://bsports123.github.io/desk-zero-data/fmcsa-insurance-lapse-leads.html): crawlable overview of the FMCSA insurance lapse leads and trucking authority suspension list
+
 Motor carriers whose FMCSA operating authority was suspended or inactivated because their insurance was cancelled. The feed starts from the suspension event itself rather than upcoming cancellation dates, because most cancellation dates in FMCSA insurance history are routine TERM/REPL renewals. Built for commercial trucking insurance agencies, freight factoring companies and DOT compliance consultants.
 
 Primary .gov sources (data.transportation.gov, US DOT open data):
@@ -33,6 +35,8 @@ Subscriber CSV schema (22 columns): event_date, docket, usdot, legal_name, dba_n
 
 ## SEC Form D Capital-Raise Lead Feed
 
+- [SEC Form D daily leads page](https://bsports123.github.io/desk-zero-data/sec-form-d-daily-leads.html): crawlable overview of SEC Form D daily leads
+
 Operating companies that filed a new Form D notice of exempt securities offering with the SEC. Amendments (D/A), pooled investment funds, other fund-style vehicles and repeat filings by the same issuer are removed, so the list is companies that recently raised or are raising private capital. Built for B2B sales teams, recruiters, commercial banks, law firms and agencies.
 
 Primary .gov sources:
@@ -50,6 +54,8 @@ Subscriber CSV schema (33 columns): filing_date, issuer_name, cik, accession_num
 - [SEC Form D feed on Whop](https://whop.com/desk-zero/sec-form-d-capital-raise-feed/): weekday CSV subscription, $39/week or $99/month
 
 ## FDA Warning Letters Compliance Lead Feed
+
+- [FDA warning letters database page](https://bsports123.github.io/desk-zero-data/fda-warning-letters-database.html): crawlable overview of the FDA warning letters database
 
 Companies that received an FDA warning letter, with the posted date, letter issue date, and an estimated response deadline of the letter issue date plus 15 US federal business days. FDA asks for a written response within 15 working days of receipt, so the deadline is an estimate. Each letter is tagged CRITICAL_ACTIVE (estimated deadline still open), RECENT_30D or DEADLINE_PASSED. Built for FDA compliance consultants, regulatory attorneys, cGMP and QMS vendors, pharmaceutical, medical device and supplement quality firms, and food-safety firms.
 

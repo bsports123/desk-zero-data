@@ -13,7 +13,14 @@
 <meta property="og:url" content="https://bsports123.github.io/desk-zero-data/">
 <meta property="og:site_name" content="Desk Zero Data">
 <meta property="og:locale" content="en_US">
-<meta name="twitter:card" content="summary">
+<meta name="twitter:card" content="summary_large_image">
+<meta property="og:image" content="https://bsports123.github.io/desk-zero-data/og-desk-zero.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Desk Zero">
+<meta name="twitter:image" content="https://bsports123.github.io/desk-zero-data/og-desk-zero.png">
+<meta name="twitter:image:alt" content="Desk Zero">
+
 <meta name="twitter:site" content="@tapeandodds">
 <meta name="twitter:title" content="Desk Zero Data: federal-compliance lookup directory">
 <meta name="twitter:description" content="Search FMCSA insurance lapses, SEC Form D raises and FDA warning letters. Verify each record at the official source, then unlock contact fields in the daily CSV.">
@@ -41,7 +48,11 @@
     "CSV dataset",
     "FMCSA",
     "SEC Form D",
-    "FDA warning letters"
+    "FDA warning letters",
+    "FMCSA insurance lapse leads",
+    "trucking authority revoked list",
+    "SEC Form D daily leads",
+    "FDA warning letters database"
   ],
   "dataset": [
     {
@@ -53,7 +64,8 @@
     {
       "@id": "https://bsports123.github.io/desk-zero-data/#fda-warning-letters"
     }
-  ]
+  ],
+  "dateModified": "2026-12-27"
 }
 </script>
 <script type="application/ld+json">
@@ -62,9 +74,13 @@
   "@type": "Dataset",
   "@id": "https://bsports123.github.io/desk-zero-data/#fmcsa",
   "name": "FMCSA Trucking Insurance-Lapse & Authority-Suspension CSV Feed",
-  "alternateName": "FMCSA insurance lapse leads",
+  "alternateName": [
+    "FMCSA insurance lapse leads",
+    "trucking authority revoked list",
+    "FMCSA insurance cancellation list"
+  ],
   "description": "Daily CSV of U.S. motor carriers whose FMCSA operating authority was suspended or inactivated because their liability insurance was cancelled. Each row carries the event date, docket and USDOT numbers, carrier name, location, phone, email, officer, power units, authority type, suspension reason, current status and whether authority was reinstated, plus the last BIPD liability insurer and its cancellation date. Routine TERM/REPL insurance renewals are filtered out, so the list starts from carriers that were actually suspended. Built for commercial trucking insurance agencies, freight factoring companies and DOT compliance consultants. The downloadable file is a free 25-row anonymized sample; subscriber files are unmasked.",
-  "url": "https://bsports123.github.io/desk-zero-data/#fmcsa",
+  "url": "https://bsports123.github.io/desk-zero-data/fmcsa-insurance-lapse-leads.html",
   "sameAs": [
     "https://github.com/bsports123/fmcsa-trucking-insurance-lapse-feed",
     "https://whop.com/desk-zero/trucking-insurance-lapse-feed/"
@@ -90,7 +106,10 @@
     "commercial trucking insurance",
     "DOT compliance",
     "B2B leads",
-    "CSV dataset"
+    "CSV dataset",
+    "FMCSA insurance lapse leads",
+    "trucking authority revoked list",
+    "trucking authority suspended"
   ],
   "variableMeasured": [
     "event_date",
@@ -128,6 +147,12 @@
       "name": "FMCSA Trucking Insurance-Lapse & Authority-Suspension CSV Feed (25-row masked sample)",
       "encodingFormat": "text/csv",
       "contentUrl": "https://bsports123.github.io/desk-zero-data/fmcsa_sample_25_anonymized.csv"
+    },
+    {
+      "@type": "DataDownload",
+      "name": "FMCSA insurance-lapse lookup records (masked JSON)",
+      "encodingFormat": "application/json",
+      "contentUrl": "https://bsports123.github.io/desk-zero-data/data/fmcsa_lookup.json"
     }
   ],
   "offers": {
@@ -143,7 +168,8 @@
   "spatialCoverage": {
     "@type": "Place",
     "name": "United States"
-  }
+  },
+  "dateModified": "2026-12-27"
 }
 </script>
 <script type="application/ld+json">
@@ -152,9 +178,13 @@
   "@type": "Dataset",
   "@id": "https://bsports123.github.io/desk-zero-data/#form-d",
   "name": "SEC Form D Capital-Raise Lead CSV Feed",
-  "alternateName": "SEC Form D leads",
+  "alternateName": [
+    "SEC Form D leads",
+    "SEC Form D daily leads",
+    "SEC Form D operating company raises"
+  ],
   "description": "Weekday CSV of operating companies that filed a new Form D notice of exempt securities offering with the SEC, with pooled investment funds, amendments and repeat filings removed. Each row carries the filing date, issuer name, CIK, accession number, entity type, year incorporated, industry group, revenue range, address, phone, offering amount, amount sold, amount remaining, investor count, minimum investment, securities offered, date of first sale, federal exemptions, and the named executives, directors and signer. Built for B2B sales teams, recruiters, commercial banks, law firms and agencies that reach companies soon after they raise private capital. The downloadable file is a free 25-row anonymized sample; subscriber files are unmasked.",
-  "url": "https://bsports123.github.io/desk-zero-data/#form-d",
+  "url": "https://bsports123.github.io/desk-zero-data/sec-form-d-daily-leads.html",
   "sameAs": [
     "https://github.com/bsports123/sec-form-d-capital-raise-feed",
     "https://whop.com/desk-zero/sec-form-d-capital-raise-feed/"
@@ -180,7 +210,10 @@
     "Regulation D",
     "B2B leads",
     "lead generation",
-    "CSV dataset"
+    "CSV dataset",
+    "SEC Form D daily leads",
+    "Form D filings today",
+    "startup funding leads"
   ],
   "variableMeasured": [
     "filing_date",
@@ -231,6 +264,12 @@
       "name": "SEC Form D Capital-Raise Lead CSV Feed (25-row masked sample)",
       "encodingFormat": "text/csv",
       "contentUrl": "https://bsports123.github.io/desk-zero-data/form_d_sample_25_anonymized.csv"
+    },
+    {
+      "@type": "DataDownload",
+      "name": "SEC Form D lookup records (masked JSON)",
+      "encodingFormat": "application/json",
+      "contentUrl": "https://bsports123.github.io/desk-zero-data/data/form_d_lookup.json"
     }
   ],
   "offers": {
@@ -246,7 +285,8 @@
   "spatialCoverage": {
     "@type": "Place",
     "name": "United States"
-  }
+  },
+  "dateModified": "2026-12-27"
 }
 </script>
 <script type="application/ld+json">
@@ -255,9 +295,13 @@
   "@type": "Dataset",
   "@id": "https://bsports123.github.io/desk-zero-data/#fda-warning-letters",
   "name": "FDA Warning Letters Compliance Lead CSV Feed",
-  "alternateName": "FDA warning letter leads",
+  "alternateName": [
+    "FDA warning letter leads",
+    "FDA warning letters database",
+    "FDA warning letters list"
+  ],
   "description": "Weekday CSV of companies that received an FDA warning letter, built from the letters FDA publishes on fda.gov. Each row carries the posted date, letter issue date, estimated 15-business-day response deadline, urgency tier, company name, issuing FDA office, violation category, recipient name and title, and the company email and address where FDA published them, plus the MARCS-CMS number and letter URL. Built for FDA compliance consultants, regulatory attorneys, cGMP and QMS vendors, pharmaceutical, medical device and dietary supplement quality firms, and food-safety firms. The downloadable file is a free 25-row masked sample; subscriber files are unmasked.",
-  "url": "https://bsports123.github.io/desk-zero-data/#fda-warning-letters",
+  "url": "https://bsports123.github.io/desk-zero-data/fda-warning-letters-database.html",
   "sameAs": [
     "https://github.com/bsports123/fda-warning-letters-lead-feed",
     "https://whop.com/desk-zero/fda-warning-letters-compliance-lead-feed/"
@@ -283,7 +327,10 @@
     "food safety",
     "quality management",
     "B2B leads",
-    "CSV dataset"
+    "CSV dataset",
+    "FDA warning letters database",
+    "FDA warning letters list",
+    "compliance lead list"
   ],
   "variableMeasured": [
     "posted_date",
@@ -316,6 +363,12 @@
       "name": "FDA Warning Letters Compliance Lead CSV Feed (25-row masked sample)",
       "encodingFormat": "text/csv",
       "contentUrl": "https://bsports123.github.io/desk-zero-data/fda_warning_letters_sample_25_masked.csv"
+    },
+    {
+      "@type": "DataDownload",
+      "name": "FDA warning letters lookup records (masked JSON)",
+      "encodingFormat": "application/json",
+      "contentUrl": "https://bsports123.github.io/desk-zero-data/data/fda_warning_letters_lookup.json"
     }
   ],
   "offers": {
@@ -327,7 +380,8 @@
     "highPrice": "99",
     "offerCount": 2,
     "availability": "https://schema.org/InStock"
-  }
+  },
+  "dateModified": "2026-12-27"
 }
 </script>
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' fill='%230B0F14'/%3E%3Ctext x='16' y='21.5' font-family='monospace' font-size='13' font-weight='600' fill='%23E6EDF3' text-anchor='middle'%3EDZ%3C/text%3E%3C/svg%3E">
