@@ -3,7 +3,7 @@
   "directory": "https://bsports123.github.io/desk-zero-data/",
   "llms_txt": "https://bsports123.github.io/desk-zero-data/llms.txt",
   "description": "Live summary of the masked records in the Desk Zero federal-compliance lookup directory. Direct contact fields are masked in the lookup; subscriber CSVs on Whop carry the unmasked values.",
-  "as_of": "2026-12-27",
+  "as_of": "2026-12-28",
   "delivery": "Weekday CSV drops, about 8:00 AM ET, through Whop",
   "contact": "bsports455@mail.grokbot.com",
   "total_lookup_records": 582,
@@ -12,35 +12,35 @@
       "id": "fmcsa",
       "name": "FMCSA Trucking Insurance-Lapse & Authority-Suspension Feed",
       "lookup_records": 250,
-      "source_rows_in_feed_window": 678,
-      "feed_updated": "2026-12-26",
-      "feed_window": "7-day insurance-lapse file, events 2026-12-19 to 2026-12-25",
+      "source_rows_in_feed_window": 630,
+      "feed_updated": "2026-12-28",
+      "feed_window": "7-day insurance-lapse file, events 2026-12-21 to 2026-12-27",
       "lookup_date_range": {
         "field": "event_date",
         "meaning": "date of the insurance-lapse suspension or inactivation",
-        "start": "2026-12-19",
-        "end": "2026-12-25"
+        "start": "2026-12-21",
+        "end": "2026-12-27"
       },
       "top_states": [
         {
           "state": "TX",
-          "records": 34
-        },
-        {
-          "state": "CA",
-          "records": 30
+          "records": 40
         },
         {
           "state": "FL",
+          "records": 22
+        },
+        {
+          "state": "CA",
           "records": 21
         },
         {
-          "state": "IL",
-          "records": 17
+          "state": "PA",
+          "records": 20
         },
         {
-          "state": "PA",
-          "records": 17
+          "state": "IL",
+          "records": 14
         }
       ],
       "records_without_state": 0,
@@ -96,34 +96,34 @@
       "sample_repository": "https://github.com/bsports123/fmcsa-trucking-insurance-lapse-feed",
       "whop_url": "https://whop.com/desk-zero/trucking-insurance-lapse-feed/",
       "price": "$29/week or $89/month",
-      "still_suspended_or_inactive": 196,
-      "fleet_5_plus_power_units": 62
+      "still_suspended_or_inactive": 224,
+      "fleet_5_plus_power_units": 55
     },
     {
       "id": "form-d",
       "name": "SEC Form D Capital-Raise Lead Feed",
       "lookup_records": 250,
-      "source_rows_in_feed_window": 1036,
-      "feed_updated": "2026-12-26",
-      "feed_window": "30-day operating-company Form D leads, filings 2026-11-27 to 2026-12-23",
+      "source_rows_in_feed_window": 1024,
+      "feed_updated": "2026-12-28",
+      "feed_window": "30-day operating-company Form D leads, filings 2026-11-30 to 2026-12-28",
       "lookup_date_range": {
         "field": "filing_date",
         "meaning": "date the Form D was filed on EDGAR",
         "start": "2026-12-18",
-        "end": "2026-12-23"
+        "end": "2026-12-28"
       },
       "top_states": [
         {
           "state": "CA",
-          "records": 35
+          "records": 41
         },
         {
           "state": "TX",
-          "records": 34
+          "records": 33
         },
         {
           "state": "FL",
-          "records": 20
+          "records": 19
         },
         {
           "state": "NY",
@@ -190,15 +190,15 @@
       "sample_repository": "https://github.com/bsports123/sec-form-d-capital-raise-feed",
       "whop_url": "https://whop.com/desk-zero/sec-form-d-capital-raise-feed/",
       "price": "$39/week or $99/month",
-      "offering_1m_plus": 159,
-      "offering_5m_plus": 85
+      "offering_1m_plus": 163,
+      "offering_5m_plus": 87
     },
     {
       "id": "fda-warning-letters",
       "name": "FDA Warning Letters Compliance Lead Feed",
       "lookup_records": 82,
       "source_rows_in_feed_window": 82,
-      "feed_updated": "2026-12-27",
+      "feed_updated": "2026-12-28",
       "feed_window": "FDA warning letters posted 2026-11-17 to 2026-12-22",
       "lookup_date_range": {
         "field": "posted_date",
@@ -259,7 +259,7 @@
       "whop_url": "https://whop.com/desk-zero/fda-warning-letters-compliance-lead-feed/",
       "price": "$29/week or $99/month",
       "active_response_countdown": {
-        "as_of": "2026-12-27",
+        "as_of": "2026-12-28",
         "letters_with_open_window": 14,
         "definition": "letters whose estimated response deadline (letter issue date + 15 US federal business days) is today or later, the same rule as the countdown board on the lookup tab",
         "soonest_deadline": "2026-12-31",
