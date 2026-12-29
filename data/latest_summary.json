@@ -3,7 +3,7 @@
   "directory": "https://bsports123.github.io/desk-zero-data/",
   "llms_txt": "https://bsports123.github.io/desk-zero-data/llms.txt",
   "description": "Live summary of the masked records in the Desk Zero federal-compliance lookup directory. Direct contact fields are masked in the lookup; subscriber CSVs on Whop carry the unmasked values.",
-  "as_of": "2026-12-28",
+  "as_of": "2026-12-29",
   "delivery": "Weekday CSV drops, about 8:00 AM ET, through Whop",
   "contact": "bsports455@mail.grokbot.com",
   "total_lookup_records": 582,
@@ -103,34 +103,34 @@
       "id": "form-d",
       "name": "SEC Form D Capital-Raise Lead Feed",
       "lookup_records": 250,
-      "source_rows_in_feed_window": 1024,
-      "feed_updated": "2026-12-28",
-      "feed_window": "30-day operating-company Form D leads, filings 2026-11-30 to 2026-12-28",
+      "source_rows_in_feed_window": 1106,
+      "feed_updated": "2026-12-29",
+      "feed_window": "30-day operating-company Form D leads, filings 2026-11-30 to 2026-12-29",
       "lookup_date_range": {
         "field": "filing_date",
         "meaning": "date the Form D was filed on EDGAR",
-        "start": "2026-12-18",
-        "end": "2026-12-28"
+        "start": "2026-12-21",
+        "end": "2026-12-29"
       },
       "top_states": [
         {
           "state": "CA",
-          "records": 41
+          "records": 40
         },
         {
           "state": "TX",
-          "records": 33
+          "records": 25
         },
         {
           "state": "FL",
-          "records": 19
-        },
-        {
-          "state": "NY",
-          "records": 15
+          "records": 22
         },
         {
           "state": "CO",
+          "records": 18
+        },
+        {
+          "state": "NJ",
           "records": 14
         }
       ],
@@ -190,15 +190,15 @@
       "sample_repository": "https://github.com/bsports123/sec-form-d-capital-raise-feed",
       "whop_url": "https://whop.com/desk-zero/sec-form-d-capital-raise-feed/",
       "price": "$39/week or $99/month",
-      "offering_1m_plus": 163,
-      "offering_5m_plus": 87
+      "offering_1m_plus": 162,
+      "offering_5m_plus": 84
     },
     {
       "id": "fda-warning-letters",
       "name": "FDA Warning Letters Compliance Lead Feed",
       "lookup_records": 82,
       "source_rows_in_feed_window": 82,
-      "feed_updated": "2026-12-28",
+      "feed_updated": "2026-12-29",
       "feed_window": "FDA warning letters posted 2026-11-17 to 2026-12-22",
       "lookup_date_range": {
         "field": "posted_date",
@@ -259,7 +259,7 @@
       "whop_url": "https://whop.com/desk-zero/fda-warning-letters-compliance-lead-feed/",
       "price": "$29/week or $99/month",
       "active_response_countdown": {
-        "as_of": "2026-12-28",
+        "as_of": "2026-12-29",
         "letters_with_open_window": 14,
         "definition": "letters whose estimated response deadline (letter issue date + 15 US federal business days) is today or later, the same rule as the countdown board on the lookup tab",
         "soonest_deadline": "2026-12-31",
