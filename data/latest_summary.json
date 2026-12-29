@@ -12,35 +12,35 @@
       "id": "fmcsa",
       "name": "FMCSA Trucking Insurance-Lapse & Authority-Suspension Feed",
       "lookup_records": 250,
-      "source_rows_in_feed_window": 630,
-      "feed_updated": "2026-12-28",
-      "feed_window": "7-day insurance-lapse file, events 2026-12-21 to 2026-12-27",
+      "source_rows_in_feed_window": 613,
+      "feed_updated": "2026-12-29",
+      "feed_window": "7-day insurance-lapse file, events 2026-12-22 to 2026-12-28",
       "lookup_date_range": {
         "field": "event_date",
         "meaning": "date of the insurance-lapse suspension or inactivation",
-        "start": "2026-12-21",
-        "end": "2026-12-27"
+        "start": "2026-12-22",
+        "end": "2026-12-28"
       },
       "top_states": [
         {
           "state": "TX",
-          "records": 40
+          "records": 33
         },
         {
           "state": "FL",
-          "records": 22
+          "records": 25
         },
         {
           "state": "CA",
-          "records": 21
+          "records": 22
         },
         {
-          "state": "PA",
-          "records": 20
+          "state": "NJ",
+          "records": 13
         },
         {
           "state": "IL",
-          "records": 14
+          "records": 12
         }
       ],
       "records_without_state": 0,
@@ -96,8 +96,8 @@
       "sample_repository": "https://github.com/bsports123/fmcsa-trucking-insurance-lapse-feed",
       "whop_url": "https://whop.com/desk-zero/trucking-insurance-lapse-feed/",
       "price": "$29/week or $89/month",
-      "still_suspended_or_inactive": 224,
-      "fleet_5_plus_power_units": 55
+      "still_suspended_or_inactive": 219,
+      "fleet_5_plus_power_units": 59
     },
     {
       "id": "form-d",
