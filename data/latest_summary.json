@@ -3,44 +3,44 @@
   "directory": "https://bsports123.github.io/desk-zero-data/",
   "llms_txt": "https://bsports123.github.io/desk-zero-data/llms.txt",
   "description": "Live summary of the masked records in the Desk Zero federal-compliance lookup directory. Direct contact fields are masked in the lookup; subscriber CSVs on Whop carry the unmasked values.",
-  "as_of": "2026-12-29",
+  "as_of": "2026-12-30",
   "delivery": "Weekday CSV drops, about 8:00 AM ET, through Whop",
   "contact": "bsports455@mail.grokbot.com",
-  "total_lookup_records": 582,
+  "total_lookup_records": 595,
   "feeds": [
     {
       "id": "fmcsa",
       "name": "FMCSA Trucking Insurance-Lapse & Authority-Suspension Feed",
       "lookup_records": 250,
-      "source_rows_in_feed_window": 613,
-      "feed_updated": "2026-12-29",
-      "feed_window": "7-day insurance-lapse file, events 2026-12-22 to 2026-12-28",
+      "source_rows_in_feed_window": 615,
+      "feed_updated": "2026-12-30",
+      "feed_window": "7-day insurance-lapse file, events 2026-12-23 to 2026-12-29",
       "lookup_date_range": {
         "field": "event_date",
         "meaning": "date of the insurance-lapse suspension or inactivation",
-        "start": "2026-12-22",
-        "end": "2026-12-28"
+        "start": "2026-12-23",
+        "end": "2026-12-29"
       },
       "top_states": [
         {
           "state": "TX",
-          "records": 33
-        },
-        {
-          "state": "FL",
-          "records": 25
+          "records": 29
         },
         {
           "state": "CA",
-          "records": 22
+          "records": 24
         },
         {
-          "state": "NJ",
-          "records": 13
+          "state": "FL",
+          "records": 18
+        },
+        {
+          "state": "NC",
+          "records": 16
         },
         {
           "state": "IL",
-          "records": 12
+          "records": 15
         }
       ],
       "records_without_state": 0,
@@ -96,42 +96,42 @@
       "sample_repository": "https://github.com/bsports123/fmcsa-trucking-insurance-lapse-feed",
       "whop_url": "https://whop.com/desk-zero/trucking-insurance-lapse-feed/",
       "price": "$29/week or $89/month",
-      "still_suspended_or_inactive": 219,
-      "fleet_5_plus_power_units": 59
+      "still_suspended_or_inactive": 200,
+      "fleet_5_plus_power_units": 64
     },
     {
       "id": "form-d",
       "name": "SEC Form D Capital-Raise Lead Feed",
       "lookup_records": 250,
-      "source_rows_in_feed_window": 1106,
-      "feed_updated": "2026-12-29",
-      "feed_window": "30-day operating-company Form D leads, filings 2026-11-30 to 2026-12-29",
+      "source_rows_in_feed_window": 1160,
+      "feed_updated": "2026-12-30",
+      "feed_window": "30-day operating-company Form D leads, filings 2026-11-30 to 2026-12-30",
       "lookup_date_range": {
         "field": "filing_date",
         "meaning": "date the Form D was filed on EDGAR",
-        "start": "2026-12-21",
-        "end": "2026-12-29"
+        "start": "2026-12-22",
+        "end": "2026-12-30"
       },
       "top_states": [
         {
           "state": "CA",
-          "records": 40
-        },
-        {
-          "state": "TX",
-          "records": 25
+          "records": 42
         },
         {
           "state": "FL",
+          "records": 29
+        },
+        {
+          "state": "TX",
           "records": 22
         },
         {
-          "state": "CO",
-          "records": 18
+          "state": "NY",
+          "records": 17
         },
         {
-          "state": "NJ",
-          "records": 14
+          "state": "CO",
+          "records": 13
         }
       ],
       "records_without_state": 0,
@@ -191,41 +191,41 @@
       "whop_url": "https://whop.com/desk-zero/sec-form-d-capital-raise-feed/",
       "price": "$39/week or $99/month",
       "offering_1m_plus": 162,
-      "offering_5m_plus": 84
+      "offering_5m_plus": 81
     },
     {
       "id": "fda-warning-letters",
       "name": "FDA Warning Letters Compliance Lead Feed",
-      "lookup_records": 82,
-      "source_rows_in_feed_window": 82,
-      "feed_updated": "2026-12-29",
-      "feed_window": "FDA warning letters posted 2026-11-17 to 2026-12-22",
+      "lookup_records": 95,
+      "source_rows_in_feed_window": 95,
+      "feed_updated": "2026-12-30",
+      "feed_window": "FDA warning letters posted 2026-11-17 to 2026-12-29",
       "lookup_date_range": {
         "field": "posted_date",
         "meaning": "date FDA posted the letter",
         "start": "2026-11-17",
-        "end": "2026-12-22"
+        "end": "2026-12-29"
       },
       "top_states": [
         {
           "state": "CA",
-          "records": 14
+          "records": 15
         },
         {
           "state": "TX",
-          "records": 8
+          "records": 10
         },
         {
           "state": "FL",
           "records": 7
         },
         {
-          "state": "MI",
+          "state": "GA",
           "records": 6
         },
         {
-          "state": "GA",
-          "records": 5
+          "state": "MI",
+          "records": 6
         }
       ],
       "records_without_state": 16,
@@ -259,20 +259,20 @@
       "whop_url": "https://whop.com/desk-zero/fda-warning-letters-compliance-lead-feed/",
       "price": "$29/week or $99/month",
       "active_response_countdown": {
-        "as_of": "2026-12-29",
-        "letters_with_open_window": 14,
+        "as_of": "2026-12-30",
+        "letters_with_open_window": 25,
         "definition": "letters whose estimated response deadline (letter issue date + 15 US federal business days) is today or later, the same rule as the countdown board on the lookup tab",
         "soonest_deadline": "2026-12-31",
-        "latest_deadline": "2027-01-11"
+        "latest_deadline": "2027-01-20"
       },
       "urgency_tiers": {
-        "CRITICAL_ACTIVE": 14,
+        "CRITICAL_ACTIVE": 25,
         "DEADLINE_PASSED": 14,
-        "RECENT_30D": 54
+        "RECENT_30D": 56
       },
       "letter_issue_date_range": {
         "start": "2026-01-20",
-        "end": "2026-12-17"
+        "end": "2026-12-28"
       }
     }
   ],
